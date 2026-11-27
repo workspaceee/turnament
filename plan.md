@@ -124,3 +124,11 @@
 ## Design update (user request)
 - Palette switched to black + orange: near-black warm surfaces, primary orange `24 96% 54%`, accent amber `36 100% 60%`; CT keeps a muted steel blue only for side badges.
 - Page headers redesigned (no boxed glow): title + subtitle, bottom divider with orange accent line. Status pills, sidebar, logo, progress bars, CTA gradients moved to orange.
+
+## Phase: Large-screen Veto Show (Status: COMPLETED — pending user review)
+- Real CS2 map art in /frontend/public/maps (backgrounds + emblems; sourced from community repos ghostcap-gaming/cs2-map-images & MurkyYT/cs2-map-icons — Valve game assets, licensing not verified)
+- New route /show/veto/:mid (no shell, 16:9 big screen): board of map posters, team header, timer, step timeline
+- Full-screen takeover animation per step: BAN (red slash), PICK (orange), SIDE (CT/T split), DECIDER, intro; final "Карты матча" lineup
+- Live updates via WebSocket + 4s poll; synthesized sound (toggle); fullscreen button; auto-hiding cursor/controls; reduced-motion respected
+- Admin MapTile uses real art; VetoPanel done block uses match.maps
+- Buttons: "Вето на большой экран" on match page, link on Overlays page

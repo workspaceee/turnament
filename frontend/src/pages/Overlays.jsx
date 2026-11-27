@@ -41,6 +41,7 @@ export default function Overlays() {
             <div key={m.id} className="space-y-2">
               <Row title={`Счёт · ${m.code} ${teamName(m, 0)} vs ${teamName(m, 1)}`} url={`${origin}/overlay/match/${m.id}`} id={`match-${m.code}`} />
               <Row title={`Вето · ${m.code}`} url={`${origin}/overlay/veto/${m.id}`} id={`veto-${m.code}`} />
+              <Row title={`Вето на большой экран · ${m.code}`} url={`${origin}/show/veto/${m.id}`} id={`show-veto-${m.code}`} />
             </div>
           ))}
         </div>

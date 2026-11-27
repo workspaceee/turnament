@@ -1,0 +1,52 @@
+{
+  "summary": "Completed comprehensive testing of CS2 tournament veto big-screen display feature. All core functionality working: full-screen veto page with real CS2 map screenshots, spectacular takeover animations for every veto step (intro, ban, pick, side, decider), sequential action queueing, final lineup display, controls, admin panel integration, and overlay page. No critical issues found.",
+  "backend_issues": {
+    "critical_bugs": [],
+    "flaky_endpoints": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_tests": [
+    "Show veto page renders at 1920x1080 without sidebar (data-testid=show-veto-page)",
+    "Waiting screen displays before veto starts with 'Скоро начнётся выбор карт' message",
+    "Intro takeover animation (MAP VETO) displays after POST /veto/start and auto-dismisses after ~3.4s",
+    "Board displays with 7 map posters showing real CS2 screenshots from /maps/de_*.jpg and emblems",
+    "Team displays (A and B) with logos and active state indicators",
+    "Timeline shows veto sequence with map names",
+    "BAN takeover animation displays full-screen with real map screenshot, map name, and 'BAN' text, auto-dismisses after ~2.7s",
+    "Board updates after ban with greyed map and BAN stamp",
+    "Multiple quick actions queue sequentially without skipping steps (tested ban + ban + pick)",
+    "PICK takeover animation displays with map screenshot and team info",
+    "SIDE takeover animation displays CT/T split screen with team assignments",
+    "Side selection step shows correct map name and side choices",
+    "DECIDER takeover animation displays for auto-assigned final map",
+    "Final lineup displays 'КАРТЫ МАТЧА' title with 3 map cards for BO3",
+    "Final maps show picker team, starting sides, and 'НОЖ' (knife) for decider",
+    "Controls (back link, sound toggle, fullscreen button) visible on mouse move and auto-hide after idle",
+    "Sound toggle button functional",
+    "Match page (/m/:matchId) has 'Вето на большой экран' button (data-testid=match-show-veto-link)",
+    "Admin veto panel displays with real CS2 map art on tiles",
+    "Admin panel map tiles clickable for ban/pick actions",
+    "Admin panel shows current step (BAN/PICK/ВЫБОР СТОРОНЫ) and timer",
+    "Admin panel veto sequence timeline displays correctly",
+    "Admin panel side selection UI displays with CT and T buttons",
+    "Undo button (data-testid=veto-undo-button) works and reverts last action",
+    "Reset button (data-testid=veto-reset-button) works and clears veto",
+    "Overlay veto page (/overlay/veto/:matchId) renders with completed veto state",
+    "Overlay shows final maps with ban/pick indicators and sides",
+    "No console errors on any page"
+  ],
+  "test_report_links": [],
+  "success_percentage": {
+    "frontend": "100%",
+    "backend": "100%",
+    "integration": "100%"
+  },
+  "updated_files": [],
+  "action_item_for_main_agent": "",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_test_itself": false
+}

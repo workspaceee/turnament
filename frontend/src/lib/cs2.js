@@ -15,9 +15,16 @@ export const MAPS = {
 
 export const ALL_MAPS = Object.keys(MAPS);
 
+// Real CS2 map screenshots + emblems bundled locally in /public/maps (works offline).
+// Source: in-game assets via github.com/MurkyYT/cs2-map-icons (© Valve Corporation).
+const PUB = process.env.PUBLIC_URL || "";
+const WITH_ART = new Set(["de_ancient", "de_anubis", "de_dust2", "de_inferno", "de_mirage", "de_nuke", "de_train", "de_overpass", "de_vertigo", "cs_office", "cs_italy"]);
+export function mapImg(id) { return WITH_ART.has(id) ? `${PUB}/maps/${id}.jpg` : null; }
+export function mapIcon(id) { return WITH_ART.has(id) ? `${PUB}/maps/${id}_icon.png` : null; }
+
 export function mapMeta(id) {
   if (!id) return { name: "—", c1: "#333a45", c2: "#11141a", accent: "#aab" };
-  if (MAPS[id]) return MAPS[id];
+  if (MAPS[id]) return { ...MAPS[id], img: mapImg(id), icon: mapIcon(id) };
   const nice = id.replace(/^(de_|cs_|ar_)/, "");
   return { name: /^\d+$/.test(id) ? `Workshop ${id}` : nice.charAt(0).toUpperCase() + nice.slice(1), c1: "#3b4250", c2: "#12151b", accent: "#c9d1e0" };
 }

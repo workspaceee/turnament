@@ -107,10 +107,10 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
           <AnimatePresence mode="wait">
             <motion.div key={cur?.index ?? "done"} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
               {done ? (
-                <div className="font-display text-2xl font-bold text-emerald-300 inline-flex items-center gap-2"><Trophy className="h-5 w-5" /> Вето завершено</div>
+                <div className="font-display text-2xl font-bold text-primary inline-flex items-center gap-2"><Trophy className="h-5 w-5" /> Вето завершено</div>
               ) : (
                 <>
-                  <div className={cn("font-display text-3xl font-bold uppercase tracking-wide", cur?.type === "ban" ? "text-red-300" : cur?.type === "pick" ? "text-emerald-300" : "text-white")} data-testid="veto-current-step">
+                  <div className={cn("font-display text-3xl font-bold uppercase tracking-wide", cur?.type === "ban" ? "text-red-300" : cur?.type === "pick" ? "text-primary" : "text-white")} data-testid="veto-current-step">
                     {cur?.type === "ban" ? "Ban" : cur?.type === "pick" ? "Pick" : cur?.type === "side" ? "Выбор стороны" : "Decider"}
                   </div>
                   <div className="text-sm mt-0.5"><span className={cur?.team === "A" ? "ct-text" : "t-text"}>{curTeam?.name}</span></div>
@@ -133,7 +133,7 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
         {order.map((s) => (
           <div key={s.index} className={cn("h-7 px-2.5 rounded-md text-[11px] font-semibold uppercase flex items-center gap-1 border",
             s.done ? "bg-[hsl(var(--surface-3))] border-transparent text-white/80" : cur && cur.index === s.index ? "border-white/70 text-white" : "border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))]",
-            s.type === "ban" && s.done && "text-red-300", s.type === "pick" && s.done && "text-emerald-300")}>
+            s.type === "ban" && s.done && "text-red-300", s.type === "pick" && s.done && "text-primary")}>
             <span className={s.team === "A" ? "ct-text" : s.team === "B" ? "t-text" : ""}>{s.team || "★"}</span>
             {s.type === "decider" ? "Decider" : s.type}
             {s.done && s.map && <span className="normal-case font-normal text-white/60">· {mapMeta(s.map).name}</span>}
@@ -176,11 +176,11 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
       {/* result */}
       {done && (
         <div className="mt-5 grid grid-cols-5 gap-3" data-testid="veto-final-maps">
-          {v.final_maps?.map((fm, i) => (
+          {(match.maps || []).map((fm, i) => (
             <div key={i} className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--surface-0))] p-3">
-              <div className="text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))]">Карта {i + 1} · {fm.picked_by ? `пик ${teamOf(fm.picked_by)?.name}` : "десайдер"}</div>
+              <div className="text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))]">Карта {i + 1} · {fm.picked_by === 0 || fm.picked_by === 1 ? `пик ${match.teams?.[fm.picked_by]?.name}` : "десайдер"}</div>
               <div className="font-display text-lg font-semibold">{mapMeta(fm.map).name}</div>
-              <div className="text-xs mt-1 flex items-center gap-1.5">{A?.name}: <SideBadge side={fm.a_start} /></div>
+              <div className="text-xs mt-1 flex items-center gap-1.5">{match.teams?.[0]?.name}: <SideBadge side={fm.a_start} /></div>
             </div>
           ))}
         </div>

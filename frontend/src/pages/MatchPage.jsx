@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Rocket, Terminal, Trophy, RotateCcw, CheckCircle2, XCircle, MonitorPlay, Radio, Map as MapIcon, Server as ServerIcon, Pause, Play, Bot, Info, Pencil } from "lucide-react";
+import { ArrowLeft, Rocket, Terminal, Trophy, RotateCcw, CheckCircle2, XCircle, MonitorPlay, Tv, Radio, Map as MapIcon, Server as ServerIcon, Pause, Play, Bot, Info, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -69,6 +69,7 @@ export default function MatchPage() {
         <div className="flex items-center gap-2">
           <a href={`/overlay/match/${mid}`} target="_blank" rel="noreferrer"><Button size="sm" variant="ghost" data-testid="match-overlay-score-link"><MonitorPlay className="h-4 w-4 mr-1.5" /> Оверлей счёта</Button></a>
           <a href={`/overlay/veto/${mid}`} target="_blank" rel="noreferrer"><Button size="sm" variant="ghost" data-testid="match-overlay-veto-link"><MonitorPlay className="h-4 w-4 mr-1.5" /> Оверлей вето</Button></a>
+          <a href={`/show/veto/${mid}`} target="_blank" rel="noreferrer"><Button size="sm" data-testid="match-show-veto-link"><Tv className="h-4 w-4 mr-1.5" /> Вето на большой экран</Button></a>
         </div>
       </div>
 
