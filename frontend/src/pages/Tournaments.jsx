@@ -34,7 +34,7 @@ export default function Tournaments() {
 
   return (
     <div className="px-8 py-8 max-w-[1760px]">
-      <div className="hero-glow rounded-2xl -mx-2 px-2 pt-2">
+      <div>
         <PageHeader title="Турниры" subtitle="Создайте турнир, добавьте команды — и сетка, вето и серверы управляются из одного места.">
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={importFile} data-testid="tournament-import-file-input" />
           <Button variant="secondary" onClick={() => fileRef.current?.click()} data-testid="tournament-import-button"><Upload className="h-4 w-4 mr-1.5" /> Импорт JSON</Button>
@@ -62,7 +62,7 @@ export default function Tournaments() {
                 <span className="flex items-center gap-1.5 text-[hsl(var(--muted-foreground))]"><Swords className="h-4 w-4" /> <span className="text-white font-mono">{t.finished_count}/{t.match_count}</span> матчей</span>
               </div>
               <div className="mt-3 h-1.5 rounded-full bg-[hsl(var(--surface-3))] overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-[hsl(var(--ct))] to-[hsl(var(--t))]" style={{ width: `${t.match_count ? (100 * t.finished_count) / t.match_count : 0}%` }} />
+                <div className="h-full brand-gradient-x" style={{ width: `${t.match_count ? (100 * t.finished_count) / t.match_count : 0}%` }} />
               </div>
               <div className="mt-4 flex items-center justify-between" onClick={(e) => e.stopPropagation()}>
                 <HoldButton className="h-8 text-xs opacity-0 group-hover:opacity-100 focus-visible:opacity-100" onConfirm={async () => { const r = await call("post", `/tournaments/${t.id}/archive`, {}, { success: "Турнир перенесён в архив" }).catch(() => null); if (!r) return; if (localStorage.getItem(LAST_T_KEY) === t.id) localStorage.removeItem(LAST_T_KEY); reload(); reloadArchive?.(); }} testId="tournament-archive-hold-button"><Archive className="h-3.5 w-3.5" /> В архив</HoldButton>

@@ -24,20 +24,20 @@ export function mapMeta(id) {
 
 export const STATUS = {
   pending: { label: "Ожидание", cls: "bg-[hsl(var(--surface-3))] text-[hsl(var(--muted-foreground))]" },
-  ready: { label: "Готов", cls: "bg-sky-500/15 text-sky-300 border border-sky-500/30" },
-  veto: { label: "Вето", cls: "bg-violet-500/15 text-violet-300 border border-violet-500/30" },
-  ready_to_launch: { label: "К запуску", cls: "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30" },
+  ready: { label: "Готов", cls: "bg-[hsl(var(--primary)/0.12)] text-[hsl(var(--primary))] border border-[hsl(var(--primary)/0.35)]" },
+  veto: { label: "Вето", cls: "bg-[hsl(var(--primary-2)/0.12)] text-[hsl(var(--primary-2))] border border-[hsl(var(--primary-2)/0.35)]" },
+  ready_to_launch: { label: "К запуску", cls: "bg-[hsl(var(--primary)/0.22)] text-orange-100 border border-[hsl(var(--primary)/0.6)]" },
   live: { label: "LIVE", cls: "bg-red-500/15 text-red-300 border border-red-500/40" },
   paused: { label: "Пауза", cls: "bg-amber-500/15 text-amber-300 border border-amber-500/40" },
   awaiting_confirmation: { label: "Ждёт подтв.", cls: "bg-amber-400/20 text-amber-200 border border-amber-400/60" },
-  finished: { label: "Завершён", cls: "bg-emerald-500/12 text-emerald-300 border border-emerald-500/30" },
+  finished: { label: "Завершён", cls: "bg-[hsl(var(--surface-3))] text-[hsl(var(--foreground)/0.85)] border border-[hsl(var(--border))]" },
   bye: { label: "BYE", cls: "bg-[hsl(var(--surface-3))] text-[hsl(var(--muted-foreground))]" },
   dead: { label: "—", cls: "bg-[hsl(var(--surface-2))] text-[hsl(var(--muted-foreground))]" },
 };
 
 export const SERVER_STATE = {
   online: { label: "Онлайн", dot: "bg-emerald-400" },
-  connecting: { label: "Подключение", dot: "bg-sky-400" },
+  connecting: { label: "Подключение", dot: "bg-amber-400" },
   offline: { label: "Офлайн", dot: "bg-zinc-500" },
   error: { label: "Ошибка", dot: "bg-red-500" },
   auth_failed: { label: "Неверный пароль", dot: "bg-red-500" },

@@ -41,7 +41,7 @@ export default function Dashboard() {
 
   return (
     <div className="px-8 py-8 max-w-[1760px]">
-      <div className="hero-glow rounded-2xl -mx-2 px-2 pt-2">
+      <div>
         <PageHeader title={t.name} subtitle={<span className="flex items-center gap-2"><StatusPill status={t.status} /> {t.format === "double" ? "Double Elimination" : "Single Elimination"} · пул {t.map_pool.length} карт</span>}>
           <Button variant="secondary" onClick={() => setSettings(true)} data-testid="dashboard-settings-button"><Settings className="h-4 w-4 mr-1.5" /> Настройки</Button>
           <Button variant="secondary" onClick={exportJson} data-testid="dashboard-export-button"><Download className="h-4 w-4 mr-1.5" /> Экспорт</Button>
@@ -99,7 +99,7 @@ export default function Dashboard() {
           <Block title="Идут сейчас" icon={Radio} tone="text-red-300">
             {live.length ? live.map((m) => <MatchRow key={m.id} m={m} servers={servers} />) : <div className="text-sm text-[hsl(var(--muted-foreground))] px-1">Нет активных матчей</div>}
           </Block>
-          <Block title="Готовы к игре" icon={CheckCircle2} tone="text-sky-300">
+          <Block title="Готовы к игре" icon={CheckCircle2} tone="text-[hsl(var(--primary))]">
             {ready.length ? ready.map((m) => <MatchRow key={m.id} m={m} servers={servers} cta={m.status === "ready" ? "Начать вето" : m.status === "veto" ? "Продолжить вето" : "Запустить"} />) : <div className="text-sm text-[hsl(var(--muted-foreground))] px-1">{t.status === "draft" ? "Сетка ещё не запущена" : "Нет матчей, готовых к игре"}</div>}
           </Block>
         </div>
@@ -129,7 +129,7 @@ function Stat({ icon: Icon, label, value, to, progress, accent, testId }) {
     <div className="panel p-5 h-full hover:border-[hsl(var(--ring)/0.35)] transition-colors" data-testid={testId}>
       <div className="flex items-center justify-between text-[hsl(var(--muted-foreground))]"><span className="text-xs uppercase tracking-wider">{label}</span><Icon className="h-4 w-4" /></div>
       <div className={cn("font-display text-4xl font-semibold mt-2 tabular-nums", accent)}>{value}</div>
-      {progress !== undefined && <div className="mt-3 h-1.5 rounded-full bg-[hsl(var(--surface-3))] overflow-hidden"><div className="h-full bg-gradient-to-r from-[hsl(var(--ct))] to-[hsl(var(--t))]" style={{ width: `${progress * 100}%` }} /></div>}
+      {progress !== undefined && <div className="mt-3 h-1.5 rounded-full bg-[hsl(var(--surface-3))] overflow-hidden"><div className="h-full brand-gradient-x" style={{ width: `${progress * 100}%` }} /></div>}
     </div>
   );
   return to ? <Link to={to}>{inner}</Link> : inner;

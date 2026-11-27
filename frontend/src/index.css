@@ -5,39 +5,40 @@
 
 @layer base {
   :root {
-    --background: 220 18% 6%;
-    --foreground: 210 20% 96%;
-    --surface-0: 220 18% 8%;
-    --surface-1: 220 16% 10%;
-    --surface-2: 220 14% 13%;
-    --surface-3: 220 13% 17%;
-    --card: 220 16% 10%;
-    --card-foreground: 210 20% 96%;
-    --popover: 220 16% 11%;
-    --popover-foreground: 210 20% 96%;
-    --primary: 205 90% 62%;
-    --primary-foreground: 220 18% 8%;
-    --secondary: 220 14% 15%;
-    --secondary-foreground: 210 20% 96%;
-    --muted: 220 14% 13%;
-    --muted-foreground: 215 14% 66%;
-    --accent: 220 14% 16%;
-    --accent-foreground: 210 20% 96%;
-    --destructive: 0 78% 56%;
-    --destructive-foreground: 210 20% 96%;
-    --success: 150 70% 45%;
-    --warning: 38 92% 58%;
-    --border: 220 12% 18%;
-    --input: 220 12% 20%;
-    --ring: 205 90% 62%;
-    --ct: 211 62% 61%;
-    --t: 40 62% 56%;
+    --background: 0 0% 3.5%;
+    --foreground: 30 14% 95%;
+    --surface-0: 20 5% 5.5%;
+    --surface-1: 20 5% 8%;
+    --surface-2: 20 5% 11%;
+    --surface-3: 20 5% 15%;
+    --card: 20 5% 8%;
+    --card-foreground: 30 14% 95%;
+    --popover: 20 5% 9%;
+    --popover-foreground: 30 14% 95%;
+    --primary: 24 96% 54%;
+    --primary-2: 36 100% 60%;
+    --primary-foreground: 0 0% 4%;
+    --secondary: 20 5% 13%;
+    --secondary-foreground: 30 14% 95%;
+    --muted: 20 5% 12%;
+    --muted-foreground: 25 7% 63%;
+    --accent: 20 6% 15%;
+    --accent-foreground: 30 14% 95%;
+    --destructive: 0 74% 54%;
+    --destructive-foreground: 30 14% 95%;
+    --success: 145 55% 46%;
+    --warning: 42 95% 58%;
+    --border: 20 5% 15.5%;
+    --input: 20 5% 19%;
+    --ring: 24 96% 54%;
+    --ct: 206 38% 64%;
+    --t: 30 95% 58%;
     --radius: 10px;
-    --chart-1: 205 90% 62%;
-    --chart-2: 38 92% 58%;
-    --chart-3: 150 70% 45%;
-    --chart-4: 0 78% 56%;
-    --chart-5: 270 60% 65%;
+    --chart-1: 24 96% 54%;
+    --chart-2: 36 100% 60%;
+    --chart-3: 145 55% 46%;
+    --chart-4: 0 74% 54%;
+    --chart-5: 20 5% 60%;
   }
 }
 
@@ -56,7 +57,7 @@
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: hsl(var(--surface-0)); }
   ::-webkit-scrollbar-thumb { background: hsl(var(--surface-3)); border-radius: 8px; border: 2px solid hsl(var(--surface-0)); }
-  ::-webkit-scrollbar-thumb:hover { background: hsl(220 10% 26%); }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(24 40% 28%); }
 }
 
 @media (prefers-reduced-motion: reduce) {

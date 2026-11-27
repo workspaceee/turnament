@@ -82,7 +82,7 @@ export default function Shell() {
     >
       {({ isActive }) => (
         <>
-          {isActive && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-gradient-to-b from-[hsl(var(--ct))] to-[hsl(var(--t))]" />}
+          {isActive && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[hsl(var(--primary))]" />}
           <it.icon className="h-4 w-4" />
           {it.label}
         </>
@@ -94,7 +94,7 @@ export default function Shell() {
     <div className="flex h-screen overflow-hidden">
       <aside className="w-[260px] shrink-0 surface-1 border-r border-[hsl(var(--border))] flex flex-col" data-testid="sidebar">
         <div className="h-14 flex items-center gap-2.5 px-5 border-b border-[hsl(var(--border))]">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-[hsl(var(--ct))] to-[hsl(var(--t))] flex items-center justify-center">
+          <div className="h-8 w-8 rounded-lg brand-gradient flex items-center justify-center">
             <Crosshair className="h-4.5 w-4.5 text-[hsl(var(--surface-0))]" />
           </div>
           <div className="leading-tight">

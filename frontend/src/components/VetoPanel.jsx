@@ -71,7 +71,7 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
         </div>
         <div className="mt-6 text-xs uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-2">Кто ходит первым (команда A)</div>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => act("start", { first: "coin" })} data-testid="veto-start-coin-button" className="bg-gradient-to-r from-[hsl(var(--ct))] to-[hsl(var(--t))] text-black font-semibold"><Coins className="h-4 w-4 mr-1.5" /> Подбросить монетку</Button>
+          <Button onClick={() => act("start", { first: "coin" })} data-testid="veto-start-coin-button" className="brand-gradient text-black font-semibold hover:brightness-110"><Coins className="h-4 w-4 mr-1.5" /> Подбросить монетку</Button>
           <Button variant="secondary" onClick={() => act("start", { first: "seed" })} data-testid="veto-start-seed-button">Выше посев</Button>
           <Button variant="secondary" onClick={() => act("start", { first: "slot0" })} data-testid="veto-start-slot0-button">Первым: {match.teams?.[0]?.name}</Button>
           <Button variant="secondary" onClick={() => act("start", { first: "slot1" })} data-testid="veto-start-slot1-button">Первым: {match.teams?.[1]?.name}</Button>

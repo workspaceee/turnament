@@ -174,7 +174,7 @@ function Seeding({ t, teams, onStarted }) {
     <div className="px-8 py-8 max-w-[1200px]">
       <PageHeader title="Посев и старт" subtitle="Перетаскивайте команды, чтобы задать посев. Сильнейшие посевы встретятся как можно позже (1–16, 8–9…), bye получат верхние посевы.">
         <Button variant="secondary" onClick={() => setOrder(shuffle(order))} disabled={n < 2} data-testid="seeding-random-button"><Shuffle className="h-4 w-4 mr-1.5" /> Случайный посев</Button>
-        <Button onClick={start} disabled={n < minTeams || busy} data-testid="seeding-start-button" className="bg-gradient-to-r from-[hsl(var(--ct))] to-[hsl(var(--t))] text-black font-semibold"><Play className="h-4 w-4 mr-1.5" /> Запустить сетку</Button>
+        <Button onClick={start} disabled={n < minTeams || busy} data-testid="seeding-start-button" className="brand-gradient text-black font-semibold hover:brightness-110"><Play className="h-4 w-4 mr-1.5" /> Запустить сетку</Button>
       </PageHeader>
       {n < minTeams ? (
         <Empty title={`Нужно минимум ${minTeams} активные команды`} text={t.format === "double" ? "Double Elimination требует от 4 команд" : "Добавьте команды, чтобы сформировать сетку"}><Button onClick={() => nav(`/t/${t.id}/teams`)}>К командам</Button></Empty>

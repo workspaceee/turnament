@@ -120,3 +120,7 @@
 - Testing iterations 1-2 + manual UI checks: veto BO3 with side choice, result -> advance (incl. 3rd place), cascade apply, undo, swap, MatchZy pending banner, RCON console/backups, archive, diagnostics — all passing.
 - Not verified: real CS2 server RCON, real MatchZy plugin payloads/networking, Windows .bat scripts.
 - Next: user runs on Windows with a real server; captain veto links; tournament-wide OBS ticker.
+
+## Design update (user request)
+- Palette switched to black + orange: near-black warm surfaces, primary orange `24 96% 54%`, accent amber `36 100% 60%`; CT keeps a muted steel blue only for side badges.
+- Page headers redesigned (no boxed glow): title + subtitle, bottom divider with orange accent line. Status pills, sidebar, logo, progress bars, CTA gradients moved to orange.
