@@ -237,6 +237,47 @@ async def _free_server_note(m0):
     pass
 
 
+class ProgressIn(BaseModel):
+    maps: List[MapScore] = Field(default_factory=list)
+
+
+@router.post("/matches/{mid}/progress")
+async def save_progress(mid: str, body: ProgressIn):
+    """Save an in-progress series score (e.g. 1:0 in BO3) without finishing the match or touching the bracket."""
+    m = await get_or_404("matches", mid, "Матч")
+    if m["status"] in ("pending", "bye", "dead"):
+        raise HTTPException(400, "В матче ещё нет обеих команд")
+    if m.get("result"):
+        raise HTTPException(400, "У матча уже есть итог — сначала сбросьте результат")
+    if len(body.maps) > m["best_of"]:
+        raise HTTPException(400, f"В BO{m['best_of']} не больше {m['best_of']} карт")
+    prev_maps = m.get("maps") or []
+    out = []
+    for i, x in enumerate(body.maps):
+        prev = prev_maps[i] if i < len(prev_maps) else {}
+        row = {"map": x.map or prev.get("map"), "picked_by": prev.get("picked_by"), "a_start": prev.get("a_start", "knife"),
+               "score_a": None, "score_b": None, "winner_slot": None, "status": "pending"}
+        if x.score_a is not None and x.score_b is not None:
+            if x.score_a < 0 or x.score_b < 0:
+                raise HTTPException(400, "Счёт не может быть отрицательным")
+            if x.score_a == x.score_b:
+                raise HTTPException(400, f"Карта {i+1}: ничья невозможна")
+            row.update(score_a=x.score_a, score_b=x.score_b, winner_slot=0 if x.score_a > x.score_b else 1, status="finished")
+        out.append(row)
+    # keep planned maps that were not sent
+    out += [dict(mp, score_a=None, score_b=None, winner_slot=None, status="pending") for mp in prev_maps[len(out):]]
+    if B.series_winner(m["best_of"], out) is not None:
+        raise HTTPException(400, "Серия уже решена этим счётом — используйте «Сохранить и продвинуть»")
+    m["maps"] = out
+    if m["status"] in ("ready", "ready_to_launch"):
+        m["status"] = "live"
+    await _save_single(m)
+    wa = sum(1 for x in out if x["winner_slot"] == 0)
+    wb = sum(1 for x in out if x["winner_slot"] == 1)
+    await audit(m["tournament_id"], "match.progress", f"Матч {m['code']}: промежуточный счёт {wa}:{wb}", entity=mid)
+    return await get_match(mid)
+
+
 @router.post("/matches/{mid}/reset")
 async def reset_match(mid: str, body: ResetIn):
     """Replay a pair: clears the result (and veto) -> downstream cascade."""

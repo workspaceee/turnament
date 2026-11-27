@@ -364,6 +364,101 @@ TEST_Team_Import_{int(time.time())};ImportPlayer3;76561198000000023;player"""
                                  200, result_data)
         return success
     
+    def test_match_progress_save(self):
+        """Test saving in-progress match score (bug fix feature)"""
+        if not self.match_id:
+            self.log("No match ID available", "SKIP")
+            return False
+        
+        # First, set match to BO3
+        self.test("Set Match to BO3", "PATCH", f"matches/{self.match_id}", 200, {"best_of": 3})
+        
+        # Reset match first
+        self.test("Reset Match for Progress Test", "POST", f"matches/{self.match_id}/reset", 200, {})
+        
+        # Test 1: Save partial score (1:0 in BO3) - should succeed
+        progress_data = {
+            "maps": [
+                {"map": "de_train", "score_a": 13, "score_b": 6},
+                {"map": "de_inferno", "score_a": None, "score_b": None},
+                {"map": "de_mirage", "score_a": None, "score_b": None}
+            ]
+        }
+        success1, data1 = self.test("Save Progress (1:0 in BO3)", "POST", 
+                                   f"matches/{self.match_id}/progress", 
+                                   200, progress_data)
+        
+        # Test 2: Reject decided series (2:0 in BO3) - should return 400
+        decided_data = {
+            "maps": [
+                {"map": "de_train", "score_a": 13, "score_b": 6},
+                {"map": "de_inferno", "score_a": 16, "score_b": 10},
+                {"map": "de_mirage", "score_a": None, "score_b": None}
+            ]
+        }
+        success2, data2 = self.test("Reject Decided Series", "POST", 
+                                   f"matches/{self.match_id}/progress", 
+                                   400, decided_data)
+        
+        # Test 3: Reject draw (13:13) - should return 400
+        draw_data = {
+            "maps": [
+                {"map": "de_train", "score_a": 13, "score_b": 13},
+                {"map": "de_inferno", "score_a": None, "score_b": None},
+                {"map": "de_mirage", "score_a": None, "score_b": None}
+            ]
+        }
+        success3, data3 = self.test("Reject Draw Score", "POST", 
+                                   f"matches/{self.match_id}/progress", 
+                                   400, draw_data)
+        
+        # Test 4: Reject negative scores - should return 400
+        negative_data = {
+            "maps": [
+                {"map": "de_train", "score_a": -1, "score_b": 6},
+                {"map": "de_inferno", "score_a": None, "score_b": None},
+                {"map": "de_mirage", "score_a": None, "score_b": None}
+            ]
+        }
+        success4, data4 = self.test("Reject Negative Score", "POST", 
+                                   f"matches/{self.match_id}/progress", 
+                                   400, negative_data)
+        
+        return success1 and success2 and success3 and success4
+    
+    def test_match_progress_with_result(self):
+        """Test that progress endpoint rejects matches with existing results"""
+        if not self.match_id:
+            self.log("No match ID available", "SKIP")
+            return False
+        
+        # Reset match first
+        self.test("Reset Match", "POST", f"matches/{self.match_id}/reset", 200, {})
+        
+        # Set a result first
+        result_data = {
+            "maps": [
+                {"map": "de_mirage", "score_a": 16, "score_b": 10},
+                {"map": "de_dust2", "score_a": 13, "score_b": 16},
+                {"map": "de_inferno", "score_a": 16, "score_b": 14}
+            ],
+            "kind": "normal"
+        }
+        self.test("Set Match Result", "POST", f"matches/{self.match_id}/result", 200, result_data)
+        
+        # Try to save progress - should fail with 400
+        progress_data = {
+            "maps": [
+                {"map": "de_train", "score_a": 13, "score_b": 6},
+                {"map": "de_inferno", "score_a": None, "score_b": None},
+                {"map": "de_mirage", "score_a": None, "score_b": None}
+            ]
+        }
+        success, data = self.test("Reject Progress on Finished Match", "POST", 
+                                 f"matches/{self.match_id}/progress", 
+                                 400, progress_data)
+        return success
+    
     def test_audit_log(self):
         """Test audit log"""
         if not self.tournament_id:
@@ -471,6 +566,10 @@ TEST_Team_Import_{int(time.time())};ImportPlayer3;76561198000000023;player"""
             
             # Match result tests
             self.test_match_result()
+            
+            # Match progress tests (bug fix feature)
+            self.test_match_progress_save()
+            self.test_match_progress_with_result()
             
             # Audit and export
             self.test_audit_log()

@@ -132,3 +132,8 @@
 - Live updates via WebSocket + 4s poll; synthesized sound (toggle); fullscreen button; auto-hiding cursor/controls; reduced-motion respected
 - Admin MapTile uses real art; VetoPanel done block uses match.maps
 - Buttons: "Вето на большой экран" on match page, link on Overlays page
+
+## Bugfix: BO3 result could not be saved mid-series (COMPLETED)
+- Cause: dialog only allowed saving a decided series (BO3 needs 2 map wins)
+- Added POST /api/matches/{id}/progress (saves partial map scores, match -> live, no bracket change)
+- ResultDialog: "Сохранить текущий счёт" button + clearer hint; testing iteration_4: 100%

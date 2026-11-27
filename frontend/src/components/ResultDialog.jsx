@@ -8,6 +8,7 @@ import { TeamLogo } from "./common";
 import { mapMeta, ALL_MAPS } from "@/lib/cs2";
 import { useCascade } from "./Cascade";
 import { cn } from "@/lib/utils";
+import { call } from "@/lib/api";
 
 /** Enter final series result: per-map score -> series winner computed automatically. */
 export default function ResultDialog({ match, open, onOpenChange, onDone }) {
@@ -54,6 +55,18 @@ export default function ResultDialog({ match, open, onOpenChange, onDone }) {
     }
   };
 
+  const filled = rows.filter((r) => r.a !== "" && r.b !== "");
+  const canProgress = tab === "maps" && calc.winner === null && !calc.bad && filled.length > 0;
+  const saveProgress = async () => {
+    const body = { maps: rows.map((r) => ({ map: r.map || null, score_a: r.a === "" ? null : +r.a, score_b: r.b === "" ? null : +r.b })) };
+    let r = null;
+    try { r = await call("post", `/matches/${match.id}/progress`, body, { success: `Промежуточный счёт ${calc.wa}:${calc.wb} сохранён — матч продолжается` }); } catch { return; }
+    if (r) {
+      onOpenChange(false);
+      onDone?.(r);
+    }
+  };
+
   const canSubmit = tab === "walkover" ? wo !== null : calc.winner !== null && !calc.bad && calc.wa + calc.wb <= bo;
 
   return (
@@ -88,9 +101,9 @@ export default function ResultDialog({ match, open, onOpenChange, onDone }) {
                     <option value="">Карта {i + 1}</option>
                     {[...new Set([r.map, ...(match.tournament?.map_pool || []), ...ALL_MAPS].filter(Boolean))].map((m) => <option key={m} value={m}>{mapMeta(m).name}</option>)}
                   </select>
-                  <Input data-testid={`result-score-a-${i}`} type="number" min={0} value={r.a} onChange={(e) => set(i, "a", e.target.value)} className={cn("text-center font-mono text-lg h-9", r.a !== "" && r.b !== "" && +r.a > +r.b && "border-emerald-500/60")} placeholder="0" />
+                  <Input data-testid={`result-score-a-${i}`} type="number" min={0} value={r.a} onChange={(e) => set(i, "a", e.target.value)} className={cn("text-center font-mono text-lg h-9", r.a !== "" && r.b !== "" && +r.a > +r.b && "border-primary/70")} placeholder="0" />
                   <span className="text-[hsl(var(--muted-foreground))]">:</span>
-                  <Input data-testid={`result-score-b-${i}`} type="number" min={0} value={r.b} onChange={(e) => set(i, "b", e.target.value)} className={cn("text-center font-mono text-lg h-9", r.a !== "" && r.b !== "" && +r.b > +r.a && "border-emerald-500/60")} placeholder="0" />
+                  <Input data-testid={`result-score-b-${i}`} type="number" min={0} value={r.b} onChange={(e) => set(i, "b", e.target.value)} className={cn("text-center font-mono text-lg h-9", r.a !== "" && r.b !== "" && +r.b > +r.a && "border-primary/70")} placeholder="0" />
                   <Button size="icon" variant="ghost" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} disabled={rows.length === 1} data-testid={`result-remove-map-${i}`}><Trash2 className="h-4 w-4" /></Button>
                 </div>
               ))}
@@ -101,14 +114,14 @@ export default function ResultDialog({ match, open, onOpenChange, onDone }) {
               </Button>
             )}
             <div className="mt-3 text-xs text-[hsl(var(--muted-foreground))]">
-              {calc.bad ? <span className="text-red-300">{calc.bad}</span> : calc.winner === null ? `Для победы в BO${bo} нужно ${calc.need} побед(ы) на картах` : <span className="text-emerald-300 inline-flex items-center gap-1"><Trophy className="h-3.5 w-3.5" /> Победитель: {calc.winner === 0 ? A?.name : B?.name}</span>}
+              {calc.bad ? <span className="text-red-300" data-testid="result-hint">{calc.bad}</span> : calc.winner === null ? <span data-testid="result-hint">Серия ещё не решена: для победы в BO{bo} нужно {calc.need} победы на картах. Можно сохранить текущий счёт — команда пройдёт дальше, когда серия завершится.</span> : <span className="text-primary inline-flex items-center gap-1" data-testid="result-hint"><Trophy className="h-3.5 w-3.5" /> Победитель: {calc.winner === 0 ? A?.name : B?.name}</span>}
             </div>
           </TabsContent>
           <TabsContent value="walkover" className="mt-4">
             <div className="text-sm text-[hsl(var(--muted-foreground))] mb-3">Неявка, дисквалификация или отказ — выберите команду, которая проходит дальше.</div>
             <div className="grid grid-cols-2 gap-3">
               {[A, B].map((t, i) => (
-                <button key={i} data-testid={`walkover-team-${i}`} onClick={() => setWo(i)} className={cn("panel flex items-center gap-3 p-4 text-left transition-colors", wo === i ? "border-emerald-500/60 bg-emerald-500/10" : "hover:bg-[hsl(var(--surface-2))]")}>
+                <button key={i} data-testid={`walkover-team-${i}`} onClick={() => setWo(i)} className={cn("panel flex items-center gap-3 p-4 text-left transition-colors", wo === i ? "border-primary/70 bg-primary/10" : "hover:bg-[hsl(var(--surface-2))]")}>
                   <TeamLogo team={t} size={36} /><div><div className="font-semibold">{t?.name}</div><div className="text-xs text-[hsl(var(--muted-foreground))]">Тех. победа 1:0</div></div>
                 </button>
               ))}
@@ -117,7 +130,10 @@ export default function ResultDialog({ match, open, onOpenChange, onDone }) {
         </Tabs>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Отмена</Button>
-          <Button onClick={submit} disabled={!canSubmit} data-testid="result-submit-button">Сохранить и продвинуть</Button>
+          {tab === "maps" && calc.winner === null && (
+            <Button variant="outline" onClick={saveProgress} disabled={!canProgress} data-testid="result-save-progress-button">Сохранить текущий счёт</Button>
+          )}
+          <Button onClick={submit} disabled={!canSubmit} title={!canSubmit && tab === "maps" ? "Серия ещё не завершена" : undefined} data-testid="result-submit-button">Сохранить и продвинуть</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
