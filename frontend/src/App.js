@@ -1,57 +1,46 @@
-import { useEffect } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { Toaster } from "@/components/ui/sonner";
+import Shell from "@/components/Shell";
+import { CascadeProvider } from "@/components/Cascade";
+import Tournaments from "@/pages/Tournaments";
+import Dashboard from "@/pages/Dashboard";
+import Teams from "@/pages/Teams";
+import BracketPage from "@/pages/BracketPage";
+import Matches from "@/pages/Matches";
+import MatchPage from "@/pages/MatchPage";
+import Servers from "@/pages/Servers";
+import ServerDetail from "@/pages/ServerDetail";
+import Presets from "@/pages/Presets";
+import Audit from "@/pages/Audit";
+import Diagnostics from "@/pages/Diagnostics";
+import Overlays, { OverlayBracket, OverlayVeto, OverlayMatch } from "@/pages/Overlays";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
+export default function App() {
   return (
-    // The marker attribute below lets the platform probe detect the stock splash — remove it with this page
-    <div data-emergent-splash>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
+    <BrowserRouter>
+      <CascadeProvider>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
+          <Route path="/overlay/bracket/:tid" element={<OverlayBracket />} />
+          <Route path="/overlay/veto/:mid" element={<OverlayVeto />} />
+          <Route path="/overlay/match/:mid" element={<OverlayMatch />} />
+          <Route element={<Shell />}>
+            <Route path="/" element={<Tournaments />} />
+            <Route path="/t/:tid" element={<Dashboard />} />
+            <Route path="/t/:tid/teams" element={<Teams />} />
+            <Route path="/t/:tid/bracket" element={<BracketPage />} />
+            <Route path="/t/:tid/matches" element={<Matches />} />
+            <Route path="/t/:tid/audit" element={<Audit />} />
+            <Route path="/m/:mid" element={<MatchPage />} />
+            <Route path="/servers" element={<Servers />} />
+            <Route path="/servers/:sid" element={<ServerDetail />} />
+            <Route path="/presets" element={<Presets />} />
+            <Route path="/overlays" element={<Overlays />} />
+            <Route path="/diagnostics" element={<Diagnostics />} />
           </Route>
         </Routes>
-      </BrowserRouter>
-    </div>
+      </CascadeProvider>
+      <Toaster theme="dark" position="bottom-right" richColors closeButton />
+    </BrowserRouter>
   );
 }
-
-export default App;
