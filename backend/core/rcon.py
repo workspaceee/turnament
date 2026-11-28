@@ -238,6 +238,54 @@ def parse_status(text: str) -> dict:
     return info
 
 
+import re as _re
+
+_UNKNOWN_RE = _re.compile(r"Unknown command '([^']+)'", _re.I)
+_WARNINGS = [
+    ("round backup files are disabled", "Бэкапы раундов выключены на сервере: добавьте -allow_round_backup_files в параметры запуска"),
+    ("can't use cheat command", "Команда требует sv_cheats 1"),
+    ("is not a valid map", "Такой карты нет на сервере"),
+    ("failed to load map", "Сервер не смог загрузить карту"),
+    ("map load failed", "Сервер не смог загрузить карту"),
+]
+
+
+def analyze_response(resp: str):
+    """Detect commands the server rejected even though RCON transport succeeded.
+    Returns (error | None, warning | None)."""
+    text = resp or ""
+    unknown = _UNKNOWN_RE.findall(text)
+    err = None
+    if unknown:
+        names = ", ".join(dict.fromkeys(unknown))
+        err = f"Сервер не знает команду: {names}"
+        if any(u.lower().startswith("matchzy") for u in unknown):
+            err += " — плагин MatchZy не установлен"
+        elif any(u.lower().startswith("css_") for u in unknown):
+            err += " — CounterStrikeSharp не установлен"
+    low = text.lower()
+    warn = None
+    for needle, msg in _WARNINGS:
+        if needle in low:
+            warn = msg
+            break
+    return err, warn
+
+
+def parse_plugins(css_text: str, meta_text: str) -> dict:
+    css = []
+    for line in (css_text or "").splitlines():
+        mm = _re.search(r'\[#\d+:(\w+)\]:\s*"([^"]+)"\s*\(([^)]*)\)', line)
+        if mm:
+            css.append({"name": mm.group(2), "version": mm.group(3), "state": mm.group(1).lower()})
+    meta = []
+    for line in (meta_text or "").splitlines():
+        mm = _re.search(r"\[\d+\]\s*(.+?)\s*\(([^)]*)\)", line)
+        if mm:
+            meta.append({"name": mm.group(1).strip(), "version": mm.group(2)})
+    return {"css": css, "meta": meta}
+
+
 def parse_backup_files(text: str) -> list:
     files = []
     for tok in text.replace("\t", " ").split():

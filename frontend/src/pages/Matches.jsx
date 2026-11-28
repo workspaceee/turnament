@@ -27,22 +27,32 @@ export default function Matches() {
       </PageHeader>
       {!list.length ? <Empty icon={Swords} title="Нет матчей" text="Запустите сетку или смените фильтр" /> : (
         <div className="panel overflow-hidden" data-testid="matches-table">
-          <div className="grid grid-cols-[70px_200px_1fr_90px_1fr_70px_1fr_140px_130px] gap-3 px-4 h-10 items-center eyebrow !text-[10px] border-b border-[hsl(var(--border))] surface-0">
-            <span>Код</span><span>Стадия</span><span className="text-right">Команда 1</span><span className="text-center">Счёт</span><span>Команда 2</span><span>BO</span><span>Карты</span><span>Сервер</span><span>Статус</span>
+          <div className="grid grid-cols-[64px_minmax(110px,170px)_minmax(220px,1fr)_56px_minmax(90px,180px)_minmax(80px,130px)_124px] gap-4 px-4 h-10 items-center eyebrow !text-[10px] border-b border-[hsl(var(--border))] surface-0">
+            <span>Код</span><span>Стадия</span><span className="flex justify-between"><span>Команды</span><span>Счёт</span></span><span>BO</span><span>Карты</span><span>Сервер</span><span>Статус</span>
           </div>
           {list.map((m) => {
             const sc = seriesScore(m);
             return (
-              <div key={m.id} onClick={() => nav(`/m/${m.id}`)} className="grid grid-cols-[70px_200px_1fr_90px_1fr_70px_1fr_140px_130px] gap-3 px-4 h-14 items-center border-b border-[hsl(var(--border)/0.6)] last:border-0 hover:bg-[hsl(var(--surface-2))] transition-colors cursor-pointer" data-testid="matches-table-row">
+              <div key={m.id} onClick={() => nav(`/m/${m.id}`)} className="grid grid-cols-[64px_minmax(110px,170px)_minmax(220px,1fr)_56px_minmax(90px,180px)_minmax(80px,130px)_124px] gap-4 px-4 py-2.5 items-center border-b border-[hsl(var(--border)/0.6)] last:border-0 hover:bg-[hsl(var(--surface-2))] transition-colors cursor-pointer" data-testid="matches-table-row">
                 <span className="font-mono text-xs font-semibold">{m.code}</span>
-                <span className="text-xs truncate text-[hsl(var(--muted-foreground))]">{m.label || (m.bracket === "lower" ? `Нижняя · Р${m.round}` : `Раунд ${m.round}`)}</span>
-                <span className="flex items-center gap-2 justify-end min-w-0"><span className="truncate font-semibold">{m.teams?.[0]?.name || "TBD"}</span><TeamLogo team={m.teams?.[0]} size={26} /></span>
-                <span className="t-score text-lg text-center">{m.status === "pending" ? "—" : `${sc[0]} : ${sc[1]}`}</span>
-                <span className="flex items-center gap-2 min-w-0"><TeamLogo team={m.teams?.[1]} size={26} /><span className="truncate font-semibold">{m.teams?.[1]?.name || "TBD"}</span></span>
+                <span className="text-xs leading-snug line-clamp-2 text-[hsl(var(--muted-foreground))]">{m.label || (m.bracket === "lower" ? `Нижняя · Р${m.round}` : `Раунд ${m.round}`)}</span>
+                <span className="min-w-0 space-y-1">
+                  {[0, 1].map((i) => {
+                    const t = m.teams?.[i];
+                    const win = m.winner_team_id && t?.id === m.winner_team_id;
+                    return (
+                      <span key={i} className="flex items-center gap-2.5 min-w-0">
+                        <TeamLogo team={t} size={22} />
+                        <span className={cn("truncate text-sm font-semibold", !t && "italic font-normal text-[hsl(var(--muted-foreground))]", m.winner_team_id && !win && t && "text-[hsl(var(--muted-foreground))]")} title={t?.name}>{t?.name || "TBD"}</span>
+                        <span className={cn("ml-auto pl-2 t-score text-base w-6 text-right shrink-0", win && "text-[hsl(var(--primary))]")}>{m.status === "pending" ? "–" : sc[i]}</span>
+                      </span>
+                    );
+                  })}
+                </span>
                 <span className="text-xs font-semibold">BO{m.best_of}</span>
-                <span className="text-xs truncate text-[hsl(var(--muted-foreground))]">{(m.maps || []).map((x) => mapMeta(x.map).name).join(", ") || "—"}</span>
-                <span className="text-xs truncate">{(servers || []).find((s) => s.id === m.server_id)?.name || "—"}</span>
-                <StatusPill status={m.status} />
+                <span className="text-xs leading-snug line-clamp-2 text-[hsl(var(--muted-foreground))]">{(m.maps || []).map((x) => mapMeta(x.map).name).join(", ") || "—"}</span>
+                <span className="text-xs truncate" title={(servers || []).find((s) => s.id === m.server_id)?.name}>{(servers || []).find((s) => s.id === m.server_id)?.name || "—"}</span>
+                <StatusPill status={m.status} className="justify-self-start" />
               </div>
             );
           })}

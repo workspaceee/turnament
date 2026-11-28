@@ -54,10 +54,10 @@ export function CascadeProvider({ children }) {
 
   const Row = ({ r }) => (
     <div className="flex items-center gap-3 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--surface-2))] px-3 py-2 text-sm">
-      <span className="font-mono text-xs text-[hsl(var(--muted-foreground))] w-12">{r.code}</span>
-      <span className="flex-1 truncate">{(r.teams || []).join(" vs ")}</span>
-      {r.score && <span className="font-mono tabular-nums text-xs">{r.score[0]}:{r.score[1]}</span>}
-      {r.label && <span className="text-xs text-[hsl(var(--muted-foreground))]">{r.label}</span>}
+      <span className="font-mono text-xs text-[hsl(var(--muted-foreground))] w-12 shrink-0">{r.code}</span>
+      <span className="flex-1 min-w-0 truncate" title={(r.teams || []).join(" vs ")}>{(r.teams || []).join(" vs ")}</span>
+      {r.score && <span className="font-mono tabular-nums text-xs shrink-0">{r.score[0]}:{r.score[1]}</span>}
+      {r.label && <span className="text-xs text-[hsl(var(--muted-foreground))] shrink-0">{r.label}</span>}
     </div>
   );
 
@@ -86,7 +86,7 @@ export function CascadeProvider({ children }) {
               )}
             </div>
           )}
-          <DialogFooter className="gap-2 sm:justify-between">
+          <DialogFooter className="gap-2 sm:justify-between flex-wrap">
             <Button variant="ghost" onClick={cancel} data-testid="cascade-cancel-button">Отмена</Button>
             <div className="flex gap-2">
               {pending?.pre.invalidated?.length > 0 && (

@@ -76,6 +76,16 @@ def _public(s: dict) -> dict:
     return s
 
 
+async def _poll_and_probe(s: dict):
+    try:
+        await manager.poll_one(s)
+        if (manager.runtime.get(s["id"]) or {}).get("state") == "online":
+            await manager.probe(s)
+            await hub.send({"type": "servers", "runtime": manager.runtime})
+    except Exception:  # noqa
+        pass
+
+
 @router.get("/servers")
 async def list_servers():
     ss = await db.servers.find({}, {"_id": 0}).sort("created_at", 1).to_list(100)
@@ -97,7 +107,7 @@ async def create_server(body: ServerIn):
          "password_enc": enc(body.password), "gotv_port": body.gotv_port, "notes": body.notes,
          "tournament_id": body.tournament_id, "created_at": now_iso()}
     await db.servers.insert_one(dict(s))
-    asyncio.create_task(manager.poll_one(s))
+    asyncio.create_task(_poll_and_probe(s))
     await hub.send({"type": "servers", "runtime": manager.runtime})
     return _public(s)
 
@@ -117,7 +127,7 @@ async def update_server(sid: str, body: ServerIn):
     await db.servers.update_one({"id": sid}, {"$set": upd})
     await manager.drop(sid)
     s = await get_or_404("servers", sid)
-    asyncio.create_task(manager.poll_one(s))
+    asyncio.create_task(_poll_and_probe(s))
     return _public(s)
 
 
@@ -136,6 +146,14 @@ async def reconnect(sid: str):
     await manager.poll_one(s)
     await hub.send({"type": "servers", "runtime": manager.runtime})
     return _public(s)
+
+
+@router.post("/servers/{sid}/probe")
+async def probe(sid: str):
+    s = await get_or_404("servers", sid, "Сервер")
+    caps = await manager.probe(s)
+    await hub.send({"type": "servers", "runtime": manager.runtime})
+    return caps
 
 
 @router.post("/servers/{sid}/rcon")
@@ -177,7 +195,7 @@ async def backups(sid: str):
     if not r["ok"]:
         raise HTTPException(502, r["error"] or "сервер не отвечает")
     files = parse_backup_files(r["response"])
-    return {"files": files, "raw": r["response"]}
+    return {"files": files, "raw": r["response"], "disabled": bool(r.get("warning")), "warning": r.get("warning")}
 
 
 @router.post("/servers/{sid}/preset")

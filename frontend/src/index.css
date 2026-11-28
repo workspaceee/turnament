@@ -97,6 +97,9 @@
   }
   .select-native:hover { border-color: hsl(var(--border-strong)); }
   .select-native:focus { outline: none; border-color: hsl(var(--ring) / .7); box-shadow: 0 0 0 3px hsl(var(--ring) / .18); }
+  .select-native { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+  /* multi-line clamped labels must break very long words instead of clipping them */
+  .line-clamp-2, .line-clamp-3 { overflow-wrap: anywhere; }
   .select-native option { background: hsl(var(--surface-2)); color: hsl(var(--foreground)); }
 }
 

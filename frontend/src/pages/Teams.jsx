@@ -48,7 +48,7 @@ export default function Teams() {
       )}
       {teams?.length > 0 && !list.length && <Empty compact icon={Search} title="Ничего не найдено" text="Измените запрос поиска" />}
       {list.length > 0 && (
-        <div className="grid grid-cols-3 2xl:grid-cols-4 gap-4" data-testid="teams-table">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4" data-testid="teams-table">
           {list.map((x, idx) => {
             const main = x.players?.filter((p) => p.role !== "coach" && p.role !== "sub").length || 0;
             const players = [...(x.players || [])].sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
@@ -64,24 +64,24 @@ export default function Teams() {
                       <span className="text-[11px] font-mono font-semibold rounded bg-[hsl(var(--surface-3))] px-1.5 py-0.5 text-[hsl(var(--muted-foreground))]">#{x.seed}</span>
                       {x.tag && <span className="text-[11px] font-mono text-[hsl(var(--muted-foreground))]">{x.tag}</span>}
                     </div>
-                    <div className={cn("t-card truncate mt-0.5", out && "line-through")}>{x.name}</div>
+                    <div className={cn("t-card line-clamp-2 break-words mt-0.5 !leading-tight", out && "line-through")} title={x.name}>{x.name}</div>
                   </div>
-                  <span className={cn("text-[10px] font-bold uppercase tracking-wider rounded-md px-1.5 h-5 inline-flex items-center border", out ? "text-red-300 border-red-400/40 bg-red-400/10" : "text-emerald-300 border-emerald-400/30 bg-emerald-400/10")}>{out ? "Снята" : "Активна"}</span>
+                  <span className={cn("shrink-0 self-start mt-1 text-[10px] font-bold uppercase tracking-wider rounded-md px-1.5 h-5 inline-flex items-center border", out ? "text-red-300 border-red-400/40 bg-red-400/10" : "text-emerald-300 border-emerald-400/30 bg-emerald-400/10")}>{out ? "Снята" : "Активна"}</span>
                 </div>
                 <div className="px-4 py-3 flex-1 space-y-1">
                   {!players.length && <button onClick={() => setEdit(x)} className="w-full h-20 rounded-lg border border-dashed border-[hsl(var(--border-strong))] text-sm text-[hsl(var(--muted-foreground))] hover:text-white hover:border-[hsl(var(--primary)/0.5)] inline-flex items-center justify-center gap-2"><UserPlus className="h-4 w-4" /> Добавить игроков</button>}
                   {players.map((p) => (
                     <div key={p.id} className="flex items-center gap-2.5 h-8">
                       <PlayerAvatar player={p} size={24} />
-                      <span className="text-sm font-medium truncate">{p.nickname}</span>
+                      <span className="text-sm font-medium truncate min-w-0" title={p.nickname}>{p.nickname}</span>
                       {p.role === "captain" && <Crown className="h-3.5 w-3.5 text-amber-300 shrink-0" />}
-                      {(p.role === "sub" || p.role === "coach") && <span className="text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))]">{ROLES[p.role]}</span>}
-                      <span className={cn("ml-auto t-meta", !p.steam_id && "text-amber-300/80")}>{p.steam_id ? `…${p.steam_id.slice(-6)}` : "нет SteamID"}</span>
+                      {(p.role === "sub" || p.role === "coach") && <span className="shrink-0 text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))]">{ROLES[p.role]}</span>}
+                      <span className={cn("ml-auto pl-2 shrink-0 whitespace-nowrap t-meta", !p.steam_id && "text-amber-300/80")}>{p.steam_id ? `…${p.steam_id.slice(-6)}` : "нет SteamID"}</span>
                     </div>
                   ))}
                 </div>
                 <div className="px-4 h-12 flex items-center justify-between border-t border-[hsl(var(--border))] bg-[hsl(var(--surface-0)/0.6)]">
-                  <span className={cn("text-xs font-medium", short ? "text-amber-300" : "text-[hsl(var(--muted-foreground))]")}><span className="font-mono">{main}/{ppt}</span> основных{short && " · неполный состав"}</span>
+                  <span className={cn("text-xs font-medium truncate min-w-0", short ? "text-amber-300" : "text-[hsl(var(--muted-foreground))]")}><span className="font-mono">{main}/{ppt}</span> основных{short && " · неполный состав"}</span>
                   <div className="flex gap-1">
                     <Button size="sm" variant="ghost" onClick={() => setEdit(x)} data-testid="teams-row-edit-button"><Pencil className="h-3.5 w-3.5" /> Изменить</Button>
                     {running && !out && (

@@ -145,3 +145,9 @@
 - Shell: tournament switcher, grouped nav, page context topbar; new /t/:tid/settings page (section nav, map art pool, sticky save bar, danger zone) replaces settings dialog
 - Dashboard workflow stepper; Teams as cards with rosters + avatars; Team editor with emblem/avatar pickers; Match control center with stepper + "Параметры матча"; bracket cards redesigned; servers/RCON header
 - Env: backend/.env and frontend/.env were missing in checkout (gitignored) — recreated with standard local values
+
+## Phase: Text-fit polish + real RCON server check (Nov 2026) — COMPLETED (iteration_7, 100%)
+- Long names: line-clamp/truncate + tooltips everywhere (header, match, veto, show-veto, overlays, dialogs grid min-w-0)
+- RCON: server-side rejections ("Unknown command") now = error; warnings (backups disabled); POST /servers/{id}/probe capabilities (metamod/css/matchzy/gotv/backups/workshop-blocker), cached when offline; launch blocked if server offline or MatchZy missing
+- User server FSHOST game1 37.187.138.61:10220 added; verified online: all commands OK; no MatchZy, GOTV off, backups off, workshop blocked; hosting auto-stops when idle
+- tests/fake_cs2_server.py has "fshost" replica mode

@@ -1,0 +1,74 @@
+{
+  "summary": "Completed comprehensive testing of RCON server management with offline server capability preservation and replica server functionality. All backend APIs and frontend UI features working correctly. Both fixes from previous iteration verified successfully.",
+  
+  "backend_issues": {
+    "critical_bugs": [],
+    "flaky_endpoints": [],
+    "working_correctly": [
+      "FIX 1: Offline server capabilities preserved (reachable=false, but matchzy, gotv, round_backups, workshop_blocked, plugins retained)",
+      "FIX 2: Match launch with offline server returns HTTP 400 with error message",
+      "Replica server probe detects correct capabilities (metamod=true, css=true, matchzy=false, gotv=false, round_backups=false, workshop_blocked=true)",
+      "Replica server RCON commands: matchzy commands fail with proper error, other commands work",
+      "Replica server actions: say, status, kick_bots, pause, unpause, warmup_start, warmup_end all work",
+      "Replica server backups list shows disabled warning",
+      "Match launch with MatchZy mode on replica fails with HTTP 400 (MatchZy not installed)",
+      "Match launch with RCON mode on replica succeeds"
+    ]
+  },
+  
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "working_correctly": [
+      "Servers list page: both FSHOST server tiles display with capability chips",
+      "Offline server tile: capability chips shown dimmed (opacity-70) with cached data",
+      "Offline server detail page: offline notice displayed with error message",
+      "Offline server detail page: capability chips shown dimmed with 4 warnings",
+      "Replica server RCON console: matchzy commands show red error messages",
+      "Replica server RCON console: valid commands (mp_maxrounds) work correctly",
+      "Replica server backups panel: shows amber disabled warning",
+      "Replica server: demo record buttons disabled (GOTV off)",
+      "Replica server: workshop input disabled (workshop blocked)",
+      "Match page with replica server: MatchZy button disabled + no-matchzy hint shown",
+      "Match page with offline server: both launch buttons disabled + offline hint shown",
+      "Server selection dropdown works correctly, can be reset to empty"
+    ],
+    "design_issues": []
+  },
+  
+  "passed_tests": [
+    "Backend: GET /api/servers/{offline_id} - capabilities preserved when offline",
+    "Backend: POST /api/servers/{offline_id}/probe - preserves capabilities",
+    "Backend: POST /api/matches/{id}/launch - offline server returns HTTP 400",
+    "Backend: GET /api/servers/{replica_id} - online state",
+    "Backend: POST /api/servers/{replica_id}/probe - correct capabilities",
+    "Backend: POST /api/servers/{replica_id}/rcon - matchzy commands fail correctly",
+    "Backend: POST /api/servers/{replica_id}/action - all actions work",
+    "Backend: GET /api/servers/{replica_id}/backups - disabled warning",
+    "Backend: POST /api/matches/{id}/launch - MatchZy fails, RCON works",
+    "Frontend: /servers - both FSHOST tiles with capability chips",
+    "Frontend: /servers/{offline_id} - offline notice + dimmed chips + warnings",
+    "Frontend: /servers/{replica_id} - RCON console errors for matchzy",
+    "Frontend: /servers/{replica_id} - backups disabled warning",
+    "Frontend: /servers/{replica_id} - demo/workshop controls disabled",
+    "Frontend: /m/{match_id} - server selection with proper hints and disabled states"
+  ],
+  
+  "test_report_links": [
+    "/app/backend_test.py"
+  ],
+  
+  "action_item_for_main_agent": "",
+  
+  "updated_files": [
+    "/app/backend_test.py"
+  ],
+  
+  "success_percentage": {
+    "backend": "100% (18/18 tests passed)",
+    "frontend": "100% (all UI checks passed)"
+  },
+  
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "false"
+}

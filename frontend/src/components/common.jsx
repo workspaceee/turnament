@@ -1,13 +1,14 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Upload, X, Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { TEAM_EMBLEMS, PLAYER_AVATARS, EmblemSvg, AvatarSvg, parsePreset } from "@/lib/emblems";
+import { TEAM_EMBLEMS, PLAYER_AVATARS, EmblemSvg, AvatarSvg, parsePreset, isPresetRef } from "@/lib/emblems";
 
 const hueOf = (s = "") => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
 /* ---------------- Team emblem / player avatar ---------------- */
 export function TeamLogo({ team, size = 28, className }) {
+  const [imgFailed, setImgFailed] = useState(false);
   const s = { width: size, height: size, minWidth: size };
   if (!team || team.bye) {
     return <div style={s} className={cn("rounded-[22%] bg-[hsl(var(--surface-3))] border border-dashed border-[hsl(var(--border-strong))]", className)} />;
@@ -15,7 +16,9 @@ export function TeamLogo({ team, size = 28, className }) {
   const preset = parsePreset(team.logo);
   if (preset?.kind === "emblem") return <EmblemSvg def={preset.def} size={size} className={cn("drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]", className)} />;
   if (preset?.kind === "avatar") return <AvatarSvg def={preset.def} size={size} className={className} />;
-  if (team.logo) return <img src={team.logo} alt="" style={s} className={cn("rounded-[22%] object-cover bg-[hsl(var(--surface-2))]", className)} />;
+  if (team.logo && !isPresetRef(team.logo) && !imgFailed) {
+    return <img src={team.logo} alt="" style={s} onError={() => setImgFailed(true)} className={cn("rounded-[22%] object-cover bg-[hsl(var(--surface-2))]", className)} />;
+  }
   const txt = (team.tag || team.name || "?").slice(0, 3).toUpperCase();
   const h = hueOf(team.name);
   return (
@@ -29,9 +32,10 @@ export function TeamLogo({ team, size = 28, className }) {
 }
 
 export function PlayerAvatar({ player, size = 28, className }) {
+  const [imgFailed, setImgFailed] = useState(false);
   const preset = parsePreset(player?.avatar);
   if (preset) return preset.kind === "avatar" ? <AvatarSvg def={preset.def} size={size} className={className} /> : <EmblemSvg def={preset.def} size={size} className={className} />;
-  if (player?.avatar) return <img src={player.avatar} alt="" style={{ width: size, height: size, minWidth: size }} className={cn("rounded-full object-cover", className)} />;
+  if (player?.avatar && !isPresetRef(player.avatar) && !imgFailed) return <img src={player.avatar} alt="" onError={() => setImgFailed(true)} style={{ width: size, height: size, minWidth: size }} className={cn("rounded-full object-cover", className)} />;
   const n = player?.nickname || "?";
   const h = hueOf(n);
   return (
@@ -45,7 +49,7 @@ export function PlayerAvatar({ player, size = 28, className }) {
 /* ---------------- Pickers ---------------- */
 export function EmblemPicker({ value, onChange, onUpload, testPrefix = "emblem-picker" }) {
   const fileRef = useRef(null);
-  const custom = value && !parsePreset(value);
+  const custom = value && !isPresetRef(value);
   return (
     <div data-testid={testPrefix}>
       <div className="grid grid-cols-8 gap-2">
@@ -118,7 +122,7 @@ const PILL = {
 export function StatusPill({ status, className }) {
   const [label, cls] = PILL[status] || [status, "bg-[hsl(var(--surface-3))] border-transparent"];
   return (
-    <span data-testid="status-pill" className={cn("inline-flex items-center gap-1.5 rounded-md border px-1.5 h-5 text-[10px] font-bold uppercase tracking-[0.08em] whitespace-nowrap", cls, className)}>
+    <span data-testid="status-pill" className={cn("shrink-0 inline-flex items-center gap-1.5 rounded-md border px-1.5 h-5 text-[10px] font-bold uppercase tracking-[0.08em] whitespace-nowrap", cls, className)}>
       {(status === "live" || status === "running") && <span className={cn("h-1.5 w-1.5 rounded-full live-dot", status === "live" ? "bg-[hsl(var(--live))]" : "bg-[hsl(var(--primary))]")} />}
       {label}
     </span>
@@ -126,9 +130,9 @@ export function StatusPill({ status, className }) {
 }
 
 export function SideBadge({ side, className }) {
-  if (!side || side === "knife") return <span className={cn("inline-flex items-center rounded px-1.5 h-5 text-[10px] font-bold bg-[hsl(var(--surface-3))] text-[hsl(var(--muted-foreground))]", className)}>KNIFE</span>;
+  if (!side || side === "knife") return <span className={cn("shrink-0 inline-flex items-center rounded px-1.5 h-5 text-[10px] font-bold bg-[hsl(var(--surface-3))] text-[hsl(var(--muted-foreground))]", className)}>KNIFE</span>;
   return (
-    <span className={cn("inline-flex items-center rounded px-1.5 h-5 text-[10px] font-bold border", side === "CT" ? "border-[hsl(var(--ct)/0.5)] bg-[hsl(var(--ct)/0.15)] ct-text" : "border-[hsl(var(--t)/0.5)] bg-[hsl(var(--t)/0.15)] t-text", className)}>
+    <span className={cn("shrink-0 inline-flex items-center rounded px-1.5 h-5 text-[10px] font-bold border", side === "CT" ? "border-[hsl(var(--ct)/0.5)] bg-[hsl(var(--ct)/0.15)] ct-text" : "border-[hsl(var(--t)/0.5)] bg-[hsl(var(--t)/0.15)] t-text", className)}>
       {side}
     </span>
   );
@@ -149,26 +153,26 @@ export function Empty({ icon: Icon, title, text, children, compact }) {
 /** crumbs: [{label, to}] */
 export function PageHeader({ title, subtitle, children, crumbs, eyebrow, leading }) {
   return (
-    <div className="flex items-end justify-between gap-6 pb-6 mb-6 border-b border-[hsl(var(--border))] accent-line" data-testid="page-header">
-      <div className="min-w-0 flex items-center gap-4">
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pb-6 mb-6 border-b border-[hsl(var(--border))] accent-line" data-testid="page-header">
+      <div className="min-w-0 flex-1 basis-[420px] flex items-center gap-4">
         {leading}
         <div className="min-w-0">
           {crumbs?.length > 0 && (
-            <div className="flex items-center gap-1 text-xs text-[hsl(var(--muted-foreground))] mb-2">
+            <div className="flex items-center gap-1 text-xs text-[hsl(var(--muted-foreground))] mb-2 min-w-0">
               {crumbs.map((c, i) => (
-                <span key={i} className="inline-flex items-center gap-1">
-                  {c.to ? <Link to={c.to} className="hover:text-white transition-colors">{c.label}</Link> : <span>{c.label}</span>}
-                  <ChevronRight className="h-3 w-3 opacity-60" />
+                <span key={i} className="inline-flex items-center gap-1 min-w-0">
+                  {c.to ? <Link to={c.to} title={c.label} className="truncate max-w-[320px] hover:text-white transition-colors">{c.label}</Link> : <span title={c.label} className="truncate max-w-[320px]">{c.label}</span>}
+                  <ChevronRight className="h-3 w-3 opacity-60 shrink-0" />
                 </span>
               ))}
             </div>
           )}
           {eyebrow && <div className="eyebrow mb-1.5">{eyebrow}</div>}
-          <h1 className="t-page truncate">{title}</h1>
+          <h1 className="t-page line-clamp-2 break-words" title={typeof title === "string" ? title : undefined}>{title}</h1>
           {subtitle && <div className="text-sm text-[hsl(var(--muted-foreground))] mt-1.5 max-w-3xl">{subtitle}</div>}
         </div>
       </div>
-      <div className="flex items-center gap-2 shrink-0">{children}</div>
+      {children && <div className="flex flex-wrap items-center justify-end gap-2 max-w-full">{children}</div>}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { useApi } from "@/lib/live";
 import { call } from "@/lib/api";
 import { SERVER_STATE, mapMeta } from "@/lib/cs2";
 import { cn } from "@/lib/utils";
+import { CapChips } from "@/components/ServerCaps";
 
 export default function Servers() {
   const nav = useNavigate();
@@ -35,7 +36,7 @@ export default function Servers() {
           <Button onClick={() => setEdit({ name: "", host: "", port: 27015, password: "", notes: "" })}>Добавить сервер</Button>
         </Empty>
       )}
-      <div className="grid grid-cols-3 2xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
         {(servers || []).map((s) => {
           const rt = s.runtime || {};
           const st = SERVER_STATE[rt.state] || SERVER_STATE.offline;
@@ -44,10 +45,10 @@ export default function Servers() {
             <div key={s.id} className="panel p-5 flex flex-col" data-testid="server-tile">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2"><span className={cn("h-2.5 w-2.5 rounded-full", st.dot, rt.state === "online" && "shadow-[0_0_10px_rgb(52,211,153)]")} /><span className="t-card text-[17px] truncate">{s.name}</span></div>
-                  <div className="font-mono text-xs text-[hsl(var(--muted-foreground))] mt-0.5">{s.host}:{s.port}</div>
+                  <div className="flex items-center gap-2 min-w-0"><span className={cn("h-2.5 w-2.5 rounded-full shrink-0", st.dot, rt.state === "online" && "shadow-[0_0_10px_rgb(52,211,153)]")} /><span className="t-card text-[17px] truncate" title={s.name}>{s.name}</span></div>
+                  <div className="font-mono text-xs text-[hsl(var(--muted-foreground))] mt-0.5 truncate">{s.host}:{s.port}</div>
                 </div>
-                <div className="flex gap-1">
+                <div className="flex gap-1 shrink-0">
                   <Button size="icon" variant="ghost" className="h-8 w-8" onClick={async () => { await call("post", `/servers/${s.id}/reconnect`, {}).catch(() => null); reload(); }} title="Переподключить" data-testid="server-reconnect-button"><RefreshCw className="h-4 w-4" /></Button>
                   <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEdit({ ...s, password: "" })} data-testid="server-edit-button"><Pencil className="h-4 w-4" /></Button>
                   <HoldButton className="h-8 px-2" onConfirm={async () => { await call("delete", `/servers/${s.id}`, null, { success: "Сервер удалён" }); reload(); }} testId="server-delete-hold-button"><Trash2 className="h-4 w-4" /></HoldButton>
@@ -55,20 +56,21 @@ export default function Servers() {
               </div>
               <div className="grid grid-cols-3 gap-2 mt-4">
                 <Metric icon={MapIcon} label="Карта" value={rt.map ? mapMeta(rt.map).name : "—"} />
-                <Metric icon={Users} label="Игроки" value={rt.state === "online" ? `${rt.players ?? 0}${rt.bots ? ` + ${rt.bots} бот.` : ""}` : "—"} />
+                <Metric icon={Users} label="Игроки" value={rt.state === "online" ? (rt.players ?? 0) : "—"} sub={rt.state === "online" && rt.bots ? `+${rt.bots} бот.` : null} />
                 <Metric icon={Activity} label="RCON" value={rt.latency_ms ? `${rt.latency_ms} ms` : st.label} />
               </div>
+              <CapChips caps={s.capabilities} className="mt-3" />
               {rt.last_error && rt.state !== "online" && <div className="mt-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200 flex gap-2" data-testid="server-error"><AlertTriangle className="h-4 w-4 shrink-0" /> {rt.last_error}</div>}
               {cm && (
                 <button onClick={() => nav(`/m/${cm.id}`)} className="mt-3 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--surface-0))] px-3 py-2 text-xs text-left hover:border-[hsl(var(--ring)/0.4)]" data-testid="server-current-match">
                   Матч <span className="font-mono">{cm.code}</span> · {cm.status === "live" ? <span className="text-red-300">LIVE {cm.live ? `${cm.live.score_a}:${cm.live.score_b}` : ""}</span> : cm.status}
                 </button>
               )}
-              <div className="flex gap-2 mt-4 pt-4 border-t border-[hsl(var(--border))]">
-                <Button size="sm" variant="secondary" onClick={() => qa(s, "pause", "Пауза")} data-testid="server-tile-pause"><Pause className="h-3.5 w-3.5 mr-1" /> Пауза</Button>
-                <Button size="sm" variant="secondary" onClick={() => qa(s, "unpause", "Пауза снята")} data-testid="server-tile-unpause"><Play className="h-3.5 w-3.5 mr-1" /> Снять</Button>
-                <Button size="sm" variant="secondary" onClick={() => qa(s, "kick_bots", "Боты кикнуты")} data-testid="server-tile-kickbots"><Bot className="h-3.5 w-3.5 mr-1" /> Боты</Button>
-                <Button size="sm" className="ml-auto" onClick={() => nav(`/servers/${s.id}`)} data-testid="server-open-console-button"><Terminal className="h-3.5 w-3.5 mr-1" /> RCON</Button>
+              <div className="grid grid-cols-4 gap-2 mt-4 pt-4 border-t border-[hsl(var(--border))]">
+                <Button size="sm" variant="secondary" onClick={() => qa(s, "pause", "Пауза")} data-testid="server-tile-pause"><Pause className="h-3.5 w-3.5" /> Пауза</Button>
+                <Button size="sm" variant="secondary" onClick={() => qa(s, "unpause", "Пауза снята")} data-testid="server-tile-unpause"><Play className="h-3.5 w-3.5" /> Снять</Button>
+                <Button size="sm" variant="secondary" onClick={() => qa(s, "kick_bots", "Боты кикнуты")} data-testid="server-tile-kickbots"><Bot className="h-3.5 w-3.5" /> Боты</Button>
+                <Button size="sm" onClick={() => nav(`/servers/${s.id}`)} data-testid="server-open-console-button"><Terminal className="h-3.5 w-3.5" /> RCON</Button>
               </div>
             </div>
           );
@@ -80,10 +82,10 @@ export default function Servers() {
   );
 }
 
-const Metric = ({ icon: Icon, label, value }) => (
-  <div className="panel-inset px-3 py-2.5">
+const Metric = ({ icon: Icon, label, value, sub }) => (
+  <div className="panel-inset px-3 py-2.5 min-w-0">
     <div className="eyebrow !text-[10px] flex items-center gap-1"><Icon className="h-3 w-3" /> {label}</div>
-    <div className="text-sm font-semibold mt-1 truncate">{value}</div>
+    <div className="mt-1 flex items-baseline gap-1.5 min-w-0"><span className="text-sm font-semibold truncate">{value}</span>{sub && <span className="text-[11px] text-[hsl(var(--muted-foreground))] whitespace-nowrap">{sub}</span>}</div>
   </div>
 );
 

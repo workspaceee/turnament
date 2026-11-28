@@ -73,8 +73,8 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => act("start", { first: "coin" })} data-testid="veto-start-coin-button" className="brand-gradient text-black font-semibold hover:brightness-110"><Coins className="h-4 w-4 mr-1.5" /> Подбросить монетку</Button>
           <Button variant="secondary" onClick={() => act("start", { first: "seed" })} data-testid="veto-start-seed-button">Выше посев</Button>
-          <Button variant="secondary" onClick={() => act("start", { first: "slot0" })} data-testid="veto-start-slot0-button">Первым: {match.teams?.[0]?.name}</Button>
-          <Button variant="secondary" onClick={() => act("start", { first: "slot1" })} data-testid="veto-start-slot1-button">Первым: {match.teams?.[1]?.name}</Button>
+          <Button variant="secondary" onClick={() => act("start", { first: "slot0" })} data-testid="veto-start-slot0-button" className="max-w-full min-w-0" title={match.teams?.[0]?.name}><span className="truncate">Первым: {match.teams?.[0]?.name}</span></Button>
+          <Button variant="secondary" onClick={() => act("start", { first: "slot1" })} data-testid="veto-start-slot1-button" className="max-w-full min-w-0" title={match.teams?.[1]?.name}><span className="truncate">Первым: {match.teams?.[1]?.name}</span></Button>
         </div>
       </div>
     );
@@ -100,10 +100,10 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
   return (
     <div className={cn("rounded-2xl overflow-hidden", readOnly ? "overlay-surface p-6" : "panel p-6 hero-glow")} data-testid="veto-panel">
       {/* header */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6">
         <TeamHead team={A} letter="A" active={cur?.team === "A"} color="ct" />
-        <div className="text-center min-w-[260px]">
-          {v.coin !== null && v.coin !== undefined && <div className="text-[11px] text-[hsl(var(--muted-foreground))] mb-1 inline-flex items-center gap-1"><Coins className="h-3 w-3" /> Монетка: первым ходит {A?.name}</div>}
+        <div className="text-center min-w-[200px] max-w-[300px]">
+          {v.coin !== null && v.coin !== undefined && <div className="text-[11px] text-[hsl(var(--muted-foreground))] mb-1 flex items-center justify-center gap-1 min-w-0" title={A?.name}><Coins className="h-3 w-3 shrink-0" /><span className="truncate">Монетка: первым ходит {A?.name}</span></div>}
           <AnimatePresence mode="wait">
             <motion.div key={cur?.index ?? "done"} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
               {done ? (
@@ -113,7 +113,7 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
                   <div className={cn("font-display text-3xl font-bold uppercase tracking-wide", cur?.type === "ban" ? "text-red-300" : cur?.type === "pick" ? "text-primary" : "text-white")} data-testid="veto-current-step">
                     {cur?.type === "ban" ? "Ban" : cur?.type === "pick" ? "Pick" : cur?.type === "side" ? "Выбор стороны" : "Decider"}
                   </div>
-                  <div className="text-sm mt-0.5"><span className={cur?.team === "A" ? "ct-text" : "t-text"}>{curTeam?.name}</span></div>
+                  <div className="text-sm mt-0.5 truncate" title={curTeam?.name}><span className={cur?.team === "A" ? "ct-text" : "t-text"}>{curTeam?.name}</span></div>
                 </>
               )}
             </motion.div>
@@ -144,7 +144,7 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
       {/* side choice */}
       {!done && cur?.type === "side" && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--surface-0))] p-5 text-center" data-testid="veto-side-choice">
-          <div className="text-sm text-[hsl(var(--muted-foreground))]"><span className={cur.team === "A" ? "ct-text" : "t-text"}>{curTeam?.name}</span> выбирает стартовую сторону на карте</div>
+          <div className="text-sm text-[hsl(var(--muted-foreground))] break-words"><span className={cur.team === "A" ? "ct-text" : "t-text"}>{curTeam?.name}</span> выбирает стартовую сторону на карте</div>
           <div className="font-display text-2xl font-bold mt-1">{mapMeta(st.steps[cur.index - 1]?.map).name}</div>
           {!readOnly && (
             <div className="mt-4 flex justify-center gap-3">
@@ -175,12 +175,12 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
 
       {/* result */}
       {done && (
-        <div className="mt-5 grid grid-cols-5 gap-3" data-testid="veto-final-maps">
+        <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3" data-testid="veto-final-maps">
           {(match.maps || []).map((fm, i) => (
-            <div key={i} className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--surface-0))] p-3">
-              <div className="text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))]">Карта {i + 1} · {fm.picked_by === 0 || fm.picked_by === 1 ? `пик ${match.teams?.[fm.picked_by]?.name}` : "десайдер"}</div>
+            <div key={i} className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--surface-0))] p-3 min-w-0">
+              <div className="text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))] truncate" title={fm.picked_by === 0 || fm.picked_by === 1 ? match.teams?.[fm.picked_by]?.name : undefined}>Карта {i + 1} · {fm.picked_by === 0 || fm.picked_by === 1 ? `пик ${match.teams?.[fm.picked_by]?.name}` : "десайдер"}</div>
               <div className="font-display text-lg font-semibold">{mapMeta(fm.map).name}</div>
-              <div className="text-xs mt-1 flex items-center gap-1.5">{match.teams?.[0]?.name}: <SideBadge side={fm.a_start} /></div>
+              <div className="text-xs mt-1 flex items-center gap-1.5 min-w-0"><span className="truncate" title={match.teams?.[0]?.name}>{match.teams?.[0]?.name}:</span> <SideBadge side={fm.a_start} /></div>
             </div>
           ))}
         </div>
@@ -198,13 +198,13 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
 
 function TeamHead({ team, letter, active, color, right }) {
   return (
-    <div className={cn("flex items-center gap-4", right && "flex-row-reverse text-right")} data-testid={`veto-team-${letter}`}>
-      <div className={cn("rounded-xl p-0.5 transition-shadow", active && (color === "ct" ? "shadow-[0_0_0_2px_hsl(var(--ct)),0_0_30px_hsl(var(--ct)/0.5)]" : "shadow-[0_0_0_2px_hsl(var(--t)),0_0_30px_hsl(var(--t)/0.5)]"))}>
+    <div className={cn("flex items-center gap-4 min-w-0", right && "flex-row-reverse text-right")} data-testid={`veto-team-${letter}`}>
+      <div className={cn("rounded-xl p-0.5 shrink-0 transition-shadow", active && (color === "ct" ? "shadow-[0_0_0_2px_hsl(var(--ct)),0_0_30px_hsl(var(--ct)/0.5)]" : "shadow-[0_0_0_2px_hsl(var(--t)),0_0_30px_hsl(var(--t)/0.5)]"))}>
         <TeamLogo team={team} size={56} />
       </div>
-      <div>
+      <div className="min-w-0">
         <div className={cn("text-[10px] uppercase tracking-[0.2em] font-semibold", color === "ct" ? "ct-text" : "t-text")}>Команда {letter}</div>
-        <div className="font-display text-2xl font-extrabold leading-tight tracking-tight">{team?.name || "TBD"}</div>
+        <div title={team?.name} className={cn("font-display font-extrabold leading-tight tracking-tight line-clamp-2 break-words", (team?.name || "").length > 24 ? "text-lg" : "text-2xl")}>{team?.name || "TBD"}</div>
         {active && <div className="text-xs text-white/70 mt-0.5">сейчас ходит</div>}
       </div>
     </div>

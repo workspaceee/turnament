@@ -55,7 +55,7 @@ export default function Tournaments() {
                   <div className="h-11 w-11 rounded-xl bg-[hsl(var(--primary)/0.14)] border border-[hsl(var(--primary)/0.35)] flex items-center justify-center shrink-0"><Trophy className="h-5 w-5 text-[hsl(var(--primary))]" /></div>
                   <StatusPill status={t.status} />
                 </div>
-                <div className="t-h2 truncate mt-4">{t.name}</div>
+                <div className="t-h2 line-clamp-2 break-words mt-4 min-h-[56px]" title={t.name}>{t.name}</div>
                 <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                   <span className="text-[11px] font-semibold rounded-md bg-[hsl(var(--surface-3))] px-2 h-5 inline-flex items-center">{t.format === "double" ? "Double Elim" : "Single Elim"}</span>
                   <span className="text-[11px] font-mono font-semibold rounded-md bg-[hsl(var(--surface-3))] px-2 h-5 inline-flex items-center">BO{t.default_bo}</span>

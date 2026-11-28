@@ -3,7 +3,7 @@ import asyncio
 import time
 from typing import Dict
 
-from core.rcon import RconAuthError, RconConnection, RconError, parse_status
+from core.rcon import analyze_response, parse_plugins, RconAuthError, RconConnection, RconError, parse_status
 from deps import db, dec, hub, log, new_id, now_iso
 
 ACTIONS = {
@@ -68,16 +68,71 @@ class ServerManager:
         except (RconError, OSError, asyncio.TimeoutError) as e:
             ok, err = False, str(e) or "сервер не отвечает"
         ms = int((time.monotonic() - t0) * 1000)
-        rt = self._rt(srv["id"])
-        rt["state"] = c.state if not ok else "online"
-        rt["last_error"] = err
+        warning = None
         if ok:
+            # transport worked — but the game server itself may have rejected the command
+            rej, warning = analyze_response(resp)
+            if rej:
+                ok, err = False, rej
+        rt = self._rt(srv["id"])
+        transport_ok = ok or (err is not None and c.connected)
+        if transport_ok:
+            rt["state"] = "online"
             rt["last_seen"] = now_iso()
+            rt["last_error"] = None
+        else:
+            rt["state"] = c.state
+            rt["last_error"] = err
         await db.rcon_log.insert_one({"id": new_id(), "server_id": srv["id"], "ts": now_iso(), "command": command,
-                                      "response": (resp or "")[:20000], "ok": ok, "error": err, "source": source,
-                                      "ms": ms})
+                                      "response": (resp or "")[:20000], "ok": ok, "error": err, "warning": warning,
+                                      "source": source, "ms": ms})
         await hub.send({"type": "server", "server_id": srv["id"], "runtime": rt})
-        return {"ok": ok, "response": resp, "error": err, "ms": ms, "state": rt["state"]}
+        return {"ok": ok, "response": resp, "error": err, "warning": warning, "ms": ms, "state": rt["state"]}
+
+    async def probe(self, srv: dict) -> dict:
+        """Detect what the game server supports (plugins, MatchZy, GOTV, round backups)."""
+        async def run(cmd):
+            r = await self.execute(srv, cmd, source="probe")
+            return r
+        st = await run("status")
+        if not st["ok"] and st["state"] != "online":
+            # keep the last known capabilities (plugins don't disappear when the server is off)
+            prev = (await db.servers.find_one({"id": srv["id"]}, {"_id": 0, "capabilities": 1}) or {}).get("capabilities") or {}
+            caps = {**prev, "reachable": False, "error": st["error"], "checked_at": now_iso()}
+            await db.servers.update_one({"id": srv["id"]}, {"$set": {"capabilities": caps}})
+            return caps
+        info = parse_status(st["response"])
+        version = None
+        for line in (st["response"] or "").splitlines():
+            if line.strip().lower().startswith("version") and ":" in line:
+                version = line.split(":", 1)[1].strip()
+                break
+        meta = await run("meta list")
+        css = await run("css_plugins list")
+        mz = await run("matchzy_loadmatch_url")
+        tv = await run("tv_enable")
+        bk = await run("mp_backup_restore_list_files")
+        plugins = parse_plugins(css["response"] if css["ok"] else "", meta["response"] if meta["ok"] else "")
+        names = [p["name"].lower() for p in plugins["css"]] + [p["name"].lower() for p in plugins["meta"]]
+        has_mz = mz["ok"] or any("matchzy" in n for n in names)
+        caps = {
+            "reachable": True,
+            "error": None,
+            "checked_at": now_iso(),
+            "ok_at": now_iso(),
+            "hostname": info.get("hostname"),
+            "map": info.get("map"),
+            "version": version,
+            "metamod": meta["ok"],
+            "css": css["ok"] or any("counterstrikesharp" in n for n in names),
+            "matchzy": has_mz,
+            "gotv": "true" in (tv["response"] or "").lower() or " = 1" in (tv["response"] or ""),
+            "round_backups": bk["ok"] and not bk.get("warning"),
+            "workshop_blocked": any("workshopmapblocker" in n.replace(" ", "") for n in names),
+            "plugins": plugins,
+        }
+        await db.servers.update_one({"id": srv["id"]}, {"$set": {"capabilities": caps}})
+        return caps
 
     async def poll_one(self, srv: dict):
         c = self.get_conn(srv)

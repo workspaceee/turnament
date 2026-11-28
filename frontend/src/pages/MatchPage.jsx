@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Rocket, Terminal, Trophy, RotateCcw, CheckCircle2, XCircle, MonitorPlay, Tv, Radio, Map as MapIcon, Server as ServerIcon, Pause, Play, Bot, Info, Pencil, Check, SlidersHorizontal, Users, Crown, Lock } from "lucide-react";
+import { ArrowLeft, Rocket, Terminal, Trophy, RotateCcw, CheckCircle2, XCircle, MonitorPlay, Tv, Radio, Map as MapIcon, Server as ServerIcon, Pause, Play, Bot, Info, Pencil, Check, SlidersHorizontal, Users, Crown, Lock , AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,9 +64,11 @@ export default function MatchPage() {
     if (r) r.ok ? toast.success(label) : toast.error(`RCON: ${r.error}`);
   };
 
+  const noMatchzy = srv?.capabilities?.matchzy === false;
+  const srvOffline = !!srv && srv.runtime?.state !== "online";
   const steps = [
-    { id: "veto", label: "Вето карт", sub: vetoDone || mapsReady ? `${m.maps.length} карт выбрано` : m.veto ? "идёт" : "не начато", done: vetoDone || mapsReady || started },
-    { id: "server", label: "Сервер", sub: srv ? srv.name : "не выбран", done: started },
+    { id: "veto", label: "Вето карт", sub: vetoDone || mapsReady ? `${m.maps.length} ${plural(m.maps.length, "карта", "карты", "карт")}` : m.veto ? "идёт" : m.status === "finished" ? "без вето" : "не начато", done: vetoDone || mapsReady || started || m.status === "finished" },
+    { id: "server", label: "Сервер", sub: srv ? srv.name : m.status === "finished" ? "не использовался" : "не выбран", done: started || m.status === "finished" },
     { id: "game", label: "Игра", sub: ["live", "paused"].includes(m.status) ? (m.status === "paused" ? "пауза" : "в эфире") : started ? "сыграна" : "—", done: ["awaiting_confirmation", "finished"].includes(m.status) },
     { id: "result", label: "Результат", sub: m.status === "finished" ? `${sc[0]}:${sc[1]}` : m.status === "awaiting_confirmation" ? "ждёт подтверждения" : "—", done: m.status === "finished" },
   ];
@@ -74,9 +76,9 @@ export default function MatchPage() {
 
   return (
     <div className="px-8 py-6 max-w-[1680px]">
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <Link to={`/t/${m.tournament_id}/bracket`} className="text-sm text-[hsl(var(--muted-foreground))] hover:text-white inline-flex items-center gap-1.5 transition-colors" data-testid="match-back-link"><ArrowLeft className="h-4 w-4" /> К сетке</Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <a href={`/overlay/match/${mid}`} target="_blank" rel="noreferrer"><Button size="sm" variant="ghost" data-testid="match-overlay-score-link"><MonitorPlay className="h-4 w-4" /> Оверлей счёта</Button></a>
           <a href={`/overlay/veto/${mid}`} target="_blank" rel="noreferrer"><Button size="sm" variant="ghost" data-testid="match-overlay-veto-link"><MonitorPlay className="h-4 w-4" /> Оверлей вето</Button></a>
           <a href={`/show/veto/${mid}`} target="_blank" rel="noreferrer"><Button size="sm" variant="secondary" data-testid="match-show-veto-link"><Tv className="h-4 w-4" /> Вето на большой экран</Button></a>
@@ -85,13 +87,13 @@ export default function MatchPage() {
 
       {/* scoreboard */}
       <div className="panel hero-glow noise overflow-hidden mb-4" data-testid="match-header">
-        <div className="flex items-center justify-between px-6 h-11 border-b border-[hsl(var(--border))] text-xs">
-          <span className="flex items-center gap-2 text-[hsl(var(--muted-foreground))]"><span className="font-mono font-semibold text-white">{m.code}</span> · {m.label || (m.bracket === "lower" ? `Нижняя сетка, раунд ${m.round}` : `Раунд ${m.round}`)} · {m.tournament?.name}</span>
-          <span className="flex items-center gap-2"><span className="font-bold font-mono">BO{m.best_of}</span><StatusPill status={m.status} /></span>
+        <div className="flex items-center justify-between gap-4 px-6 h-11 border-b border-[hsl(var(--border))] text-xs">
+          <span className="flex items-center gap-2 min-w-0 text-[hsl(var(--muted-foreground))]"><span className="font-mono font-semibold text-white shrink-0">{m.code}</span><span className="shrink-0">·</span><span className="shrink-0">{m.label || (m.bracket === "lower" ? `Нижняя сетка, раунд ${m.round}` : `Раунд ${m.round}`)}</span><span className="shrink-0">·</span><span className="truncate" title={m.tournament?.name}>{m.tournament?.name}</span></span>
+          <span className="flex items-center gap-2 shrink-0"><span className="font-bold font-mono">BO{m.best_of}</span><StatusPill status={m.status} /></span>
         </div>
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-10 px-8 py-7">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 xl:gap-10 px-6 xl:px-8 py-7">
           <TeamBig team={A} right winner={m.result && m.result.winner_slot === 0} />
-          <div className="text-center min-w-[200px]">
+          <div className="text-center min-w-[170px]">
             <div className="t-score text-[64px]" data-testid="match-series-score">
               <span className={cn(m.result?.winner_slot === 0 && "text-emerald-300")}>{sc[0]}</span>
               <span className="text-[hsl(var(--subtle-foreground))] mx-3">:</span>
@@ -116,7 +118,7 @@ export default function MatchPage() {
               s.done ? "border-[hsl(var(--success)/0.3)] bg-[hsl(var(--success)/0.06)]" : i === cur ? "border-[hsl(var(--primary)/0.55)] bg-[hsl(var(--primary)/0.08)]" : "border-[hsl(var(--border))] bg-[hsl(var(--surface-1))]")}>
               <span className={cn("h-7 w-7 rounded-full flex items-center justify-center text-xs font-extrabold font-display shrink-0",
                 s.done ? "bg-[hsl(var(--success))] text-black" : i === cur ? "bg-[hsl(var(--primary))] text-black" : "bg-[hsl(var(--surface-3))] text-[hsl(var(--muted-foreground))]")}>{s.done ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}</span>
-              <div className="min-w-0"><div className={cn("text-sm font-semibold", !s.done && i !== cur && "text-[hsl(var(--muted-foreground))]")}>{s.label}</div><div className="text-xs text-[hsl(var(--muted-foreground))] truncate">{s.sub}</div></div>
+              <div className="min-w-0"><div className={cn("text-sm font-semibold truncate", !s.done && i !== cur && "text-[hsl(var(--muted-foreground))]")}>{s.label}</div><div className="text-xs text-[hsl(var(--muted-foreground))] truncate">{s.sub}</div></div>
               {i === cur && <span className="absolute bottom-0 left-0 right-0 h-0.5 brand-gradient-x" />}
             </div>
           ))}
@@ -124,10 +126,10 @@ export default function MatchPage() {
       )}
 
       {m.pending_result && (
-        <div className="mb-6 rounded-2xl border border-amber-400/60 bg-[hsl(42_60%_9%)] p-5 flex items-center gap-5 shadow-[0_0_0_4px_rgba(251,191,36,0.06)]" data-testid="match-pending-result-banner">
+        <div className="mb-6 rounded-2xl border border-amber-400/60 bg-[hsl(42_60%_9%)] p-5 flex flex-wrap items-center gap-x-5 gap-y-3 shadow-[0_0_0_4px_rgba(251,191,36,0.06)]" data-testid="match-pending-result-banner">
           <div className="h-11 w-11 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center shrink-0"><Radio className="h-5 w-5 text-amber-300" /></div>
-          <div className="flex-1 min-w-0">
-            <div className="font-semibold">MatchZy сообщил итог серии: <span className="font-mono">{m.pending_result.series_score?.[0]}:{m.pending_result.series_score?.[1]}</span> — победитель {m.teams?.[m.pending_result.winner_slot]?.name}</div>
+          <div className="flex-1 min-w-[280px]">
+            <div className="font-semibold break-words">MatchZy сообщил итог серии: <span className="font-mono">{m.pending_result.series_score?.[0]}:{m.pending_result.series_score?.[1]}</span> — победитель {m.teams?.[m.pending_result.winner_slot]?.name}</div>
             <div className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">{(m.pending_result.maps || []).map((x) => `${mapMeta(x.map).name} ${x.score_a}:${x.score_b}`).join(" · ")} · получено {fmtTime(m.pending_result.received_at)}</div>
           </div>
           <Button variant="ghost" onClick={async () => { const r = await call("post", `/matches/${mid}/dismiss-pending`, {}).catch(() => null); if (r) setData(r); }} data-testid="match-dismiss-pending-button"><XCircle className="h-4 w-4" /> Отклонить</Button>
@@ -149,10 +151,10 @@ export default function MatchPage() {
                     const live = m.live && ["live", "paused"].includes(m.status) && (m.live.map_number || 0) === i;
                     return (
                       <div key={i} className="space-y-2" data-testid="match-map-card">
-                        <MapTile map={mp.map} compact disabled state={mp.picked_by === null || mp.picked_by === undefined ? "decider" : "pick"} by={mp.picked_by === 0 ? "ct" : mp.picked_by === 1 ? "t" : null} />
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[hsl(var(--muted-foreground))]">Карта {i + 1}</span>
-                          <span className="flex items-center gap-1.5 text-[hsl(var(--muted-foreground))]">{A?.tag || A?.name?.slice(0, 4)} <SideBadge side={mp.a_start} /></span>
+                        <MapTile map={mp.map} compact disabled state={!m.veto ? null : mp.picked_by === null || mp.picked_by === undefined ? "decider" : "pick"} by={mp.picked_by === 0 ? "ct" : mp.picked_by === 1 ? "t" : null} />
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold text-[hsl(var(--muted-foreground))] shrink-0">Карта {i + 1}</span>
+                          <span className="flex items-center gap-1.5 min-w-0 text-[hsl(var(--muted-foreground))]"><span className="truncate max-w-[70px]">{A?.tag || A?.name?.slice(0, 4)}</span> <SideBadge side={mp.a_start} /></span>
                         </div>
                         <div className={cn("rounded-lg border h-9 flex items-center justify-center t-score text-base",
                           mp.status === "finished" ? "border-emerald-500/30 bg-emerald-500/5" : live ? "border-[hsl(var(--live)/0.5)] bg-[hsl(var(--live)/0.08)] text-[hsl(var(--live))]" : "border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))]")}>
@@ -168,20 +170,21 @@ export default function MatchPage() {
           {m.live?.events?.length > 0 && (
             <Panel title="События MatchZy" icon={Radio} testId="match-live-feed">
               <div className="space-y-1 max-h-64 overflow-auto font-mono text-xs">
-                {m.live.events.map((e, i) => <div key={i} className="flex gap-3 py-0.5"><span className="text-[hsl(var(--muted-foreground))]">{fmtTime(e.ts).split(", ")[1]}</span><span className="ct-text w-28">{e.event}</span><span>{e.summary}</span></div>)}
+                {m.live.events.map((e, i) => <div key={i} className="flex gap-3 py-0.5"><span className="text-[hsl(var(--muted-foreground))] shrink-0">{fmtTime(e.ts).split(", ")[1]}</span><span className="ct-text w-28 shrink-0 truncate">{e.event}</span><span className="min-w-0 break-words">{e.summary}</span></div>)}
               </div>
             </Panel>
           )}
         </div>
 
-        <div className="col-span-4 space-y-6">
+        <div className="col-span-4 space-y-6 min-w-0">
           {playable && (
             <Panel title="Результат" icon={Trophy} testId="match-result-panel">
               <div className="flex flex-col gap-2">
                 <Button className="h-11" onClick={() => setResult(true)} data-testid="match-enter-result-button"><Trophy className="h-4 w-4" /> {m.result ? "Изменить счёт" : "Ввести счёт серии"}</Button>
                 {(m.result || m.veto || started || m.status === "ready_to_launch") && (
-                  <HoldButton tone="warn" className="h-10" onConfirm={() => run(`/matches/${mid}/reset`, {}, { success: "Матч сброшен — можно переиграть", onDone: reload })} testId="match-reset-hold-button"><RotateCcw className="h-4 w-4" /> Переиграть пару (удерживайте)</HoldButton>
+                  <HoldButton tone="warn" className="h-10" onConfirm={() => run(`/matches/${mid}/reset`, {}, { success: "Матч сброшен — можно переиграть", onDone: reload })} testId="match-reset-hold-button" title="Удерживайте, чтобы сбросить вето, сервер и счёт"><RotateCcw className="h-4 w-4" /> Переиграть пару</HoldButton>
                 )}
+                {(m.result || m.veto || started || m.status === "ready_to_launch") && <div className="text-[11px] text-[hsl(var(--muted-foreground))] text-center">Удерживайте кнопку — вето, сервер и счёт сбросятся</div>}
               </div>
             </Panel>
           )}
@@ -218,21 +221,26 @@ export default function MatchPage() {
               {srv && (
                 <>
                   <div className="panel-inset p-3 text-xs space-y-1">
-                    <div className="flex items-center gap-2 text-sm"><span className={cn("h-2 w-2 rounded-full", st.dot)} /> <span className="font-semibold">{srv.name}</span> <span className="text-[hsl(var(--muted-foreground))]">· {st.label}</span></div>
-                    <div className="font-mono text-[hsl(var(--muted-foreground))]">{srv.host}:{srv.port} · {srv.runtime?.map || "—"} · {srv.runtime?.players ?? 0} игр. / {srv.runtime?.bots ?? 0} бот.</div>
-                    {srv.runtime?.last_error && <div className="text-red-300">{srv.runtime.last_error}</div>}
+                    <div className="flex items-center gap-2 text-sm min-w-0"><span className={cn("h-2 w-2 rounded-full shrink-0", st.dot)} /> <span className="font-semibold truncate" title={srv.name}>{srv.name}</span> <span className="text-[hsl(var(--muted-foreground))] shrink-0">· {st.label}</span></div>
+                    <div className="font-mono text-[hsl(var(--muted-foreground))] break-all">{srv.host}:{srv.port} · {srv.runtime?.map || "—"} · {srv.runtime?.players ?? 0} игр. / {srv.runtime?.bots ?? 0} бот.</div>
+                    {srv.runtime?.last_error && <div className="text-red-300 break-words">{srv.runtime.last_error}</div>}
                   </div>
-                  <Field label="Адрес панели для MatchZy" hint="Сервер должен до него достучаться. Пусто — текущий адрес." className="mt-4">
-                    <Input value={panelUrl} onChange={(e) => setPanelUrl(e.target.value.trim())} placeholder="http://192.168.1.10:8001" className="h-9 font-mono text-xs" data-testid="match-panel-url-input" />
-                  </Field>
+                  {!noMatchzy && (
+                    <Field label="Адрес панели для MatchZy" hint="Сервер должен до него достучаться. Пусто — текущий адрес." className="mt-4">
+                      <Input value={panelUrl} onChange={(e) => setPanelUrl(e.target.value.trim())} placeholder="http://192.168.1.10:8001" className="h-9 font-mono text-xs" data-testid="match-panel-url-input" />
+                    </Field>
+                  )}
                   <div className="grid grid-cols-2 gap-2 mt-4">
-                    <Button className="h-11" disabled={launching || !mapsReady} onClick={() => launch("matchzy")} data-testid="match-launch-matchzy-button" title={!mapsReady ? "Сначала завершите вето" : ""}><Rocket className="h-4 w-4" /> MatchZy</Button>
-                    <Button className="h-11" variant="secondary" disabled={launching} onClick={() => launch("rcon")} data-testid="match-launch-rcon-button"><Terminal className="h-4 w-4" /> RCON + пресет</Button>
+                    <Button className="h-11" disabled={launching || !mapsReady || noMatchzy || srvOffline} onClick={() => launch("matchzy")} data-testid="match-launch-matchzy-button" title={srvOffline ? "Сервер не в сети" : noMatchzy ? "На сервере не установлен MatchZy" : !mapsReady ? "Сначала завершите вето" : ""}><Rocket className="h-4 w-4" /> MatchZy</Button>
+                    <Button className="h-11" variant="secondary" disabled={launching || srvOffline} title={srvOffline ? "Сервер не в сети" : undefined} onClick={() => launch("rcon")} data-testid="match-launch-rcon-button"><Terminal className="h-4 w-4" /> RCON + пресет</Button>
                   </div>
-                  {!mapsReady && <div className="text-[11px] text-amber-200/90 mt-2">Запуск через MatchZy станет доступен после вето ({m.maps?.length || 0}/{m.best_of} карт).</div>}
+                  {srvOffline && <div className="text-[11px] text-red-300 mt-2 flex gap-1.5" data-testid="match-server-offline-hint"><AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Сервер не в сети — запуск недоступен. {srv.runtime?.last_error || ""}</div>}
+                  {noMatchzy ? (
+                    <div className="text-[11px] text-amber-200/90 mt-2 flex gap-1.5" data-testid="match-no-matchzy-hint"><AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-300" /> На этом сервере нет MatchZy — запускайте через «RCON + пресет», счёт серии введите вручную.</div>
+                  ) : !mapsReady && <div className="text-[11px] text-amber-200/90 mt-2">Запуск через MatchZy станет доступен после вето ({m.maps?.length || 0}/{m.best_of} карт).</div>}
                   {launchLog && (
                     <div className="mt-3 panel-inset p-2 font-mono text-[11px] max-h-40 overflow-auto space-y-0.5" data-testid="match-launch-log">
-                      {launchLog.map((x, i) => <div key={i} className={x.ok ? "text-white/80" : "text-red-300"}>{x.ok ? "✓" : "✖"} {x.command}{!x.ok && ` — ${x.error}`}</div>)}
+                      {launchLog.map((x, i) => <div key={i} className={cn("break-words", x.ok ? (x.warning ? "text-amber-300" : "text-white/80") : "text-red-300")}>{x.ok ? (x.warning ? "⚠" : "✓") : "✖"} {x.command}{!x.ok && ` — ${x.error}`}{x.ok && x.warning && ` — ${x.warning}`}</div>)}
                     </div>
                   )}
                   <div className="eyebrow mt-5 mb-2">Быстрые команды</div>
@@ -252,14 +260,14 @@ export default function MatchPage() {
               <div className="grid grid-cols-2 divide-x divide-[hsl(var(--border))]">
                 {[A, B].map((t, i) => (
                   <div key={i} className="p-4 min-w-0">
-                    <div className="flex items-center gap-2 mb-3"><TeamLogo team={t} size={22} /><span className="font-semibold text-sm truncate">{t.name}</span></div>
+                    <div className="flex items-center gap-2 mb-3"><TeamLogo team={t} size={22} /><span className="font-semibold text-sm truncate" title={t.name}>{t.name}</span></div>
                     <div className="space-y-1.5">
                       {(t.players || []).map((p) => (
                         <div key={p.id} className="flex items-center gap-2 text-xs min-w-0">
                           <PlayerAvatar player={p} size={20} />
-                          <span className="truncate font-medium">{p.nickname}</span>
+                          <span className="truncate font-medium" title={p.nickname}>{p.nickname}</span>
                           {p.role === "captain" && <Crown className="h-3 w-3 text-amber-300 shrink-0" />}
-                          {(p.role === "coach" || p.role === "sub") && <span className="text-[10px] text-[hsl(var(--muted-foreground))]">{p.role === "coach" ? "трен." : "зап."}</span>}
+                          {(p.role === "coach" || p.role === "sub") && <span className="shrink-0 text-[10px] text-[hsl(var(--muted-foreground))]">{p.role === "coach" ? "трен." : "зап."}</span>}
                         </div>
                       ))}
                       {!t.players?.length && <div className="text-xs text-[hsl(var(--muted-foreground))]">нет игроков</div>}
@@ -277,14 +285,18 @@ export default function MatchPage() {
   );
 }
 
+const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
+
+const nameSize = (n = "") => (n.length > 44 ? "text-[18px]" : n.length > 34 ? "text-[20px]" : n.length > 22 ? "text-[24px]" : n.length > 14 ? "text-[27px]" : "text-[30px]");
+
 function TeamBig({ team, right, winner }) {
   return (
     <div className={cn("flex items-center gap-5 min-w-0", right && "flex-row-reverse text-right")}>
       <div className={cn("rounded-2xl p-1 shrink-0 transition-shadow", winner && "shadow-[0_0_0_2px_rgb(52,211,153),0_0_36px_rgba(52,211,153,0.35)]")}><TeamLogo team={team} size={84} /></div>
       <div className="min-w-0">
-        <div className="font-display text-[30px] leading-tight font-extrabold tracking-tight truncate">{team ? (team.bye ? "BYE" : team.name) : "TBD"}</div>
-        <div className={cn("flex items-center gap-2 mt-1", right && "justify-end")}>
-          {team?.tag && <span className="t-meta">{team.tag}</span>}
+        <div title={team?.name} className={cn("font-display leading-tight font-extrabold tracking-tight line-clamp-2 [overflow-wrap:anywhere]", nameSize(team?.name))}>{team ? (team.bye ? "BYE" : team.name) : "TBD"}</div>
+        <div className={cn("flex flex-wrap items-center gap-2 mt-1.5", right && "justify-end")}>
+          {team?.tag && <span className="t-meta truncate max-w-[140px]">{team.tag}</span>}
           {team?.seed && <span className="text-[11px] font-mono rounded bg-[hsl(var(--surface-3))] px-1.5 py-0.5 text-[hsl(var(--muted-foreground))]">посев #{team.seed}</span>}
           {winner && <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Победитель</span>}
         </div>

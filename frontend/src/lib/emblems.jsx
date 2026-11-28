@@ -89,6 +89,11 @@ export function parsePreset(value) {
   return null;
 }
 
+/** True for any "emblem:" / "avatar:" reference, even an unknown id (never treat it as an image URL). */
+export function isPresetRef(value) {
+  return typeof value === "string" && (value.startsWith("emblem:") || value.startsWith("avatar:"));
+}
+
 export function randomEmblem() { return `emblem:${TEAM_EMBLEMS[Math.floor(Math.random() * TEAM_EMBLEMS.length)].id}`; }
 export function randomAvatar() { return `avatar:${PLAYER_AVATARS[Math.floor(Math.random() * PLAYER_AVATARS.length)].id}`; }
 

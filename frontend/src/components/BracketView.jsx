@@ -170,7 +170,7 @@ function Card({ m, onOpen, editable, swapPick, onSlotClick, menu, srvName, overl
           >
             {isWinner && <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-emerald-400" />}
             <TeamLogo team={t} size={22} />
-            <span className={cn("flex-1 truncate text-[13px] font-medium", !t && "text-[hsl(var(--muted-foreground))] italic font-normal", t?.bye && "text-[hsl(var(--muted-foreground))]", isWinner && "font-bold text-white")}>
+            <span title={t?.name} className={cn("flex-1 min-w-0 truncate text-[13px] font-medium", !t && "text-[hsl(var(--muted-foreground))] italic font-normal", t?.bye && "text-[hsl(var(--muted-foreground))]", isWinner && "font-bold text-white")}>
               {t ? (t.bye ? "BYE" : t.name) : "TBD"}
             </span>
             {t?.seed && !t.bye && <span className="text-[10px] font-mono text-[hsl(var(--subtle-foreground))]">#{t.seed}</span>}

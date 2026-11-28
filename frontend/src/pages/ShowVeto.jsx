@@ -175,10 +175,19 @@ function Center({ title, text }) {
   );
 }
 
+function MetaLine({ m, className }) {
+  return (
+    <div className={cn("flex items-center justify-center gap-[0.5em] uppercase whitespace-nowrap min-w-0", className)}>
+      <span className="truncate" title={m.tournament?.name}>{m.tournament?.name}</span>
+      <span className="shrink-0">· {m.code} · BO{m.best_of}</span>
+    </div>
+  );
+}
+
 function Waiting({ m }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center">
-      <div className="text-[1vw] uppercase tracking-[0.4em] text-[hsl(var(--primary))]">{m.tournament?.name} · {m.code} · BO{m.best_of}</div>
+      <MetaLine m={m} className="text-[1vw] tracking-[0.4em] text-[hsl(var(--primary))] max-w-[80vw]" />
       <div className="mt-[3vh] flex items-center gap-[4vw]">
         <BigTeam team={m.teams?.[0]} color={TEAM_COLOR.A} />
         <div className="font-display text-[5vw] font-bold text-white/30">VS</div>
@@ -193,7 +202,7 @@ function BigTeam({ team, color }) {
   return (
     <div className="flex flex-col items-center gap-[1.5vh]">
       <div className="rounded-2xl p-1" style={{ boxShadow: `0 0 0 2px ${color}, 0 0 60px ${color}55` }}><TeamLogo team={team} size={Math.round(window.innerWidth * 0.09)} /></div>
-      <div className="font-display text-[3vw] font-bold">{team?.name || "TBD"}</div>
+      <div className={cn("font-display font-bold text-center leading-tight max-w-[34vw] line-clamp-2", (team?.name || "").length > 24 ? "text-[2.1vw]" : "text-[3vw]")}>{team?.name || "TBD"}</div>
     </div>
   );
 }
@@ -212,14 +221,14 @@ function Board({ m, d, dim }) {
   return (
     <motion.div animate={{ opacity: dim ? 0.25 : 1, scale: dim ? 0.98 : 1 }} transition={{ duration: 0.4 }} className="absolute inset-0 flex flex-col px-[3vw] pt-[3.5vh] pb-[3vh]" data-testid="show-veto-board">
       {/* header */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-[2vw]">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[2vw]">
         <TeamBar team={A} letter="A" active={acting === "A"} />
-        <div className="text-center min-w-[24vw]">
-          <div className="text-[0.85vw] uppercase tracking-[0.35em] text-white/50">{m.tournament?.name} · {m.code} · BO{m.best_of}</div>
+        <div className="text-center w-[28vw] min-w-0">
+          <MetaLine m={m} className="text-[0.85vw] tracking-[0.3em] text-white/50" />
           <AnimatePresence mode="wait">
             <motion.div key={cur?.index ?? "x"} initial={{ opacity: 0, y: 14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -14 }} transition={{ duration: 0.3 }}>
               <div className={cn("font-display font-bold leading-none mt-[1vh]", cur?.type === "side" ? "text-[2.6vw]" : "text-[4.6vw] tracking-[0.08em]")} style={{ color: cur?.type === "ban" ? "#f87171" : actColor }} data-testid="show-veto-action">{action}</div>
-              <div className="text-[1.25vw] mt-[0.6vh] text-white/80">{cur?.type === "side" ? <><b style={{ color: actColor }}>{d.teamOf(acting)?.name}</b> выбирает сторону на {mapMeta(sideMap).name}</> : <>ход команды <b style={{ color: actColor }}>{d.teamOf(acting)?.name}</b></>}</div>
+              <div className="text-[1.25vw] mt-[0.6vh] text-white/80 line-clamp-2">{cur?.type === "side" ? <><b style={{ color: actColor }}>{d.teamOf(acting)?.name}</b> выбирает сторону на {mapMeta(sideMap).name}</> : <>ход команды <b style={{ color: actColor }}>{d.teamOf(acting)?.name}</b></>}</div>
             </motion.div>
           </AnimatePresence>
           <div className={cn("mt-[1vh] inline-flex items-center gap-2 font-mono tabular-nums text-[1.6vw]", remaining <= 10 ? "text-red-400" : "text-white/70")}>
@@ -264,14 +273,14 @@ function TeamBar({ team, letter, active, right }) {
   const color = TEAM_COLOR[letter];
   const size = Math.round(window.innerWidth * 0.055);
   return (
-    <div className={cn("flex items-center gap-[1.2vw]", right && "flex-row-reverse text-right")} data-testid={`show-veto-team-${letter}`}>
-      <motion.div className="rounded-2xl p-1" animate={active ? { boxShadow: [`0 0 0 2px ${color}, 0 0 20px ${color}55`, `0 0 0 2px ${color}, 0 0 60px ${color}aa`, `0 0 0 2px ${color}, 0 0 20px ${color}55`] } : { boxShadow: "0 0 0 1px rgba(255,255,255,0.12)" }}
+    <div className={cn("flex items-center gap-[1.2vw] min-w-0", right && "flex-row-reverse text-right")} data-testid={`show-veto-team-${letter}`}>
+      <motion.div className="rounded-2xl p-1 shrink-0" animate={active ? { boxShadow: [`0 0 0 2px ${color}, 0 0 20px ${color}55`, `0 0 0 2px ${color}, 0 0 60px ${color}aa`, `0 0 0 2px ${color}, 0 0 20px ${color}55`] } : { boxShadow: "0 0 0 1px rgba(255,255,255,0.12)" }}
         transition={active ? { repeat: Infinity, duration: 1.6 } : { duration: 0.3 }}>
         <TeamLogo team={team} size={size} />
       </motion.div>
-      <div>
+      <div className="min-w-0">
         <div className="text-[0.8vw] uppercase tracking-[0.3em] font-semibold" style={{ color }}>Команда {letter}</div>
-        <div className="font-display text-[2.6vw] font-bold leading-tight">{team?.name || "TBD"}</div>
+        <div title={team?.name} className={cn("font-display font-bold leading-tight line-clamp-2", (team?.name || "").length > 26 ? "text-[1.7vw]" : (team?.name || "").length > 16 ? "text-[2.1vw]" : "text-[2.6vw]")}>{team?.name || "TBD"}</div>
         <div className={cn("text-[0.9vw] font-semibold uppercase tracking-widest h-[1.4vw]", active ? "opacity-100" : "opacity-0")} style={{ color }}>● сейчас ходит</div>
       </div>
     </div>
@@ -364,7 +373,7 @@ function Takeover({ ev, d, m }) {
           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.8, type: "spring" }}><Swords className="h-[5vw] w-[5vw] text-white/40" /></motion.div>
           <motion.div initial={{ x: 200, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.4, type: "spring", stiffness: 120 }}><BigTeam team={d.B} color={TEAM_COLOR.B} /></motion.div>
         </div>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3 }} className="mt-[5vh] text-[1.5vw] text-white/80">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3 }} className="mt-[5vh] text-[1.5vw] text-white/80 max-w-[80vw] text-center line-clamp-2">
           BO{m.best_of} · {d.v.coin !== null && d.v.coin !== undefined ? "монетка: " : ""}первым ходит <b style={{ color: TEAM_COLOR.A }}>{d.A?.name}</b>
         </motion.div>
       </motion.div>
@@ -386,8 +395,8 @@ function Takeover({ ev, d, m }) {
                 initial={{ opacity: 0, x: sd === "CT" ? -120 : 120 }} animate={{ opacity: isChosen ? 1 : 0.45, x: 0, scale: isChosen ? 1.04 : 0.96 }} transition={{ delay: 0.2, duration: 0.6 }}>
                 {sd === "CT" ? <Shield className="h-[9vw] w-[9vw] ct-text" /> : <Crosshair className="h-[9vw] w-[9vw] t-text" />}
                 <div className={cn("font-display text-[8vw] font-black leading-none", sd === "CT" ? "ct-text" : "t-text")}>{sd}</div>
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="mt-[2vh] flex items-center gap-[1vw] text-[2vw] font-display font-bold">
-                  <TeamLogo team={isChosen ? team : opp} size={Math.round(window.innerWidth * 0.035)} /> {(isChosen ? team : opp)?.name}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="mt-[2vh] flex items-center gap-[1vw] text-[2vw] font-display font-bold max-w-[44vw] min-w-0">
+                  <TeamLogo team={isChosen ? team : opp} size={Math.round(window.innerWidth * 0.035)} className="shrink-0" /> <span className="truncate">{(isChosen ? team : opp)?.name}</span>
                 </motion.div>
               </motion.div>
             );
@@ -395,9 +404,9 @@ function Takeover({ ev, d, m }) {
         </div>
         <motion.div initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="absolute top-[6vh] left-0 right-0 text-center">
           <div className="text-[1.2vw] uppercase tracking-[0.4em] text-white/70">выбор стороны · {meta.name}</div>
-          <div className="mt-[1vh] text-[2.2vw] font-display font-bold"><span style={{ color }}>{team?.name}</span> начинает за <span className={chosen === "CT" ? "ct-text" : "t-text"}>{chosen}</span></div>
+          <div className="mt-[1vh] text-[2.2vw] font-display font-bold px-[6vw] line-clamp-2"><span style={{ color }}>{team?.name}</span> начинает за <span className={chosen === "CT" ? "ct-text" : "t-text"}>{chosen}</span></div>
         </motion.div>
-        <div className="absolute bottom-[6vh] left-0 right-0 text-center text-[1.1vw] text-white/60">{opp?.name} — {other}</div>
+        <div className="absolute bottom-[6vh] left-0 right-0 text-center text-[1.1vw] text-white/60 px-[6vw] truncate">{opp?.name} — {other}</div>
       </motion.div>
     );
   }
@@ -438,12 +447,12 @@ function Takeover({ ev, d, m }) {
       </div>
 
       {team && (
-        <motion.div className={cn("absolute bottom-[7vh] flex items-center gap-[1.2vw]", fromLeft ? "left-[5vw]" : "right-[5vw] flex-row-reverse text-right")}
+        <motion.div className={cn("absolute bottom-[7vh] flex items-center gap-[1.2vw] max-w-[60vw]", fromLeft ? "left-[5vw]" : "right-[5vw] flex-row-reverse text-right")}
           initial={{ x: fromLeft ? -300 : 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.3, type: "spring", stiffness: 120, damping: 18 }}>
-          <div className="rounded-2xl p-1" style={{ boxShadow: `0 0 0 2px ${color}, 0 0 40px ${color}88` }}><TeamLogo team={team} size={Math.round(window.innerWidth * 0.06)} /></div>
-          <div>
-            <div className="text-[1vw] uppercase tracking-[0.3em]" style={{ color }}>{sub}</div>
-            <div className="font-display text-[3vw] font-bold leading-tight">{team.name}</div>
+          <div className="rounded-2xl p-1 shrink-0" style={{ boxShadow: `0 0 0 2px ${color}, 0 0 40px ${color}88` }}><TeamLogo team={team} size={Math.round(window.innerWidth * 0.06)} /></div>
+          <div className="min-w-0">
+            <div className="text-[1vw] uppercase tracking-[0.3em] truncate" style={{ color }}>{sub}</div>
+            <div className={cn("font-display font-bold leading-tight line-clamp-2", team.name.length > 26 ? "text-[2.2vw]" : "text-[3vw]")}>{team.name}</div>
           </div>
         </motion.div>
       )}
@@ -459,12 +468,12 @@ function FinalLineup({ m, d }) {
   return (
     <div className="absolute inset-0 flex flex-col px-[4vw] pt-[5vh] pb-[5vh]" data-testid="show-veto-final">
       <div className="text-center">
-        <div className="text-[1vw] uppercase tracking-[0.4em] text-white/50">{m.tournament?.name} · {m.code} · BO{m.best_of}</div>
+        <MetaLine m={m} className="text-[1vw] tracking-[0.35em] text-white/50 max-w-[80vw] mx-auto" />
         <motion.div initial={{ opacity: 0, letterSpacing: "0.8em" }} animate={{ opacity: 1, letterSpacing: "0.25em" }} transition={{ duration: 0.9 }} className="font-display text-[3.4vw] font-black mt-[1vh]">КАРТЫ МАТЧА</motion.div>
         <div className="mt-[1.5vh] flex items-center justify-center gap-[2vw] text-[2vw] font-display font-bold">
-          <span className="flex items-center gap-[0.8vw]"><TeamLogo team={t0} size={Math.round(window.innerWidth * 0.032)} />{t0?.name}</span>
-          <span className="text-white/30">vs</span>
-          <span className="flex items-center gap-[0.8vw]">{t1?.name}<TeamLogo team={t1} size={Math.round(window.innerWidth * 0.032)} /></span>
+          <span className="flex items-center gap-[0.8vw] min-w-0 max-w-[40vw]"><TeamLogo team={t0} size={Math.round(window.innerWidth * 0.032)} className="shrink-0" /><span className="truncate" title={t0?.name}>{t0?.name}</span></span>
+          <span className="text-white/30 shrink-0">vs</span>
+          <span className="flex items-center gap-[0.8vw] min-w-0 max-w-[40vw]"><span className="truncate" title={t1?.name}>{t1?.name}</span><TeamLogo team={t1} size={Math.round(window.innerWidth * 0.032)} className="shrink-0" /></span>
         </div>
       </div>
       <div className="flex-1 min-h-0 mt-[4vh] grid gap-[1.5vw] w-full mx-auto" style={{ gridTemplateColumns: `repeat(${Math.max(1, maps.length)}, minmax(0, 1fr))`, maxWidth: `${Math.max(1, maps.length) * (maps.length > 3 ? 19 : 31)}vw` }}>
@@ -481,7 +490,7 @@ function FinalLineup({ m, d }) {
               {meta.icon && <img src={meta.icon} alt="" className="absolute right-[1.5vw] top-[2vh] w-[5vw] drop-shadow-xl" />}
               <div className="absolute left-0 right-0 bottom-0 p-[1.6vw]">
                 <div className="font-display text-[3.4vw] font-bold leading-none">{meta.name}</div>
-                <div className="mt-[1vh] text-[1.1vw] text-white/75">{pickTeam ? <>пик · <b className="text-white">{pickTeam.name}</b></> : "десайдер · сторона ножом"}</div>
+                <div className="mt-[1vh] text-[1.1vw] text-white/75 line-clamp-2">{pickTeam ? <>пик · <b className="text-white">{pickTeam.name}</b></> : "десайдер · сторона ножом"}</div>
                 <div className="mt-[2vh] grid grid-cols-2 gap-[0.8vw]">
                   <FinalSide team={t0} side={s0} />
                   <FinalSide team={t1} side={s1} />
@@ -498,11 +507,11 @@ function FinalLineup({ m, d }) {
 function FinalSide({ team, side }) {
   const knife = !side || side === "knife";
   return (
-    <div className={cn("rounded-xl px-[0.8vw] py-[0.8vh] flex items-center gap-[0.6vw] border",
+    <div className={cn("rounded-xl px-[0.8vw] py-[0.8vh] flex items-center gap-[0.6vw] border min-w-0",
       knife ? "border-white/20 bg-black/50" : side === "CT" ? "border-[hsl(var(--ct))] bg-[hsl(var(--ct)/0.22)]" : "border-[hsl(var(--t))] bg-[hsl(var(--t)/0.22)]")}>
-      <TeamLogo team={team} size={Math.round(window.innerWidth * 0.018)} />
-      <span className="font-semibold text-[1vw] truncate flex-1">{team?.name}</span>
-      <span className={cn("font-display font-black text-[1.4vw]", knife ? "text-white/70" : side === "CT" ? "ct-text" : "t-text")}>{knife ? "НОЖ" : side}</span>
+      <TeamLogo team={team} size={Math.round(window.innerWidth * 0.018)} className="shrink-0" />
+      <span className="font-semibold text-[1vw] truncate flex-1 min-w-0" title={team?.name}>{team?.name}</span>
+      <span className={cn("shrink-0 font-display font-black text-[1.4vw]", knife ? "text-white/70" : side === "CT" ? "ct-text" : "t-text")}>{knife ? "НОЖ" : side}</span>
     </div>
   );
 }

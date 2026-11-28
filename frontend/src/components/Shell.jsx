@@ -205,9 +205,9 @@ function Palette({ open, setOpen, tid, navigate }) {
           <CommandGroup heading="Матчи">
             {matches.filter((m) => !["dead", "bye"].includes(m.status)).map((m) => (
               <CommandItem key={m.id} value={`${m.code} ${teamName(m, 0)} ${teamName(m, 1)}`} onSelect={() => go(`/m/${m.id}`)}>
-                <span className="font-mono text-xs w-12 text-[hsl(var(--muted-foreground))]">{m.code}</span>
-                {teamName(m, 0)} vs {teamName(m, 1)}
-                <span className="ml-auto"><StatusPill status={m.status} /></span>
+                <span className="font-mono text-xs w-12 shrink-0 whitespace-nowrap text-[hsl(var(--muted-foreground))]">{m.code}</span>
+                <span className="min-w-0 truncate">{teamName(m, 0)} <span className="text-[hsl(var(--muted-foreground))]">vs</span> {teamName(m, 1)}</span>
+                <span className="ml-auto pl-2 shrink-0"><StatusPill status={m.status} /></span>
               </CommandItem>
             ))}
           </CommandGroup>

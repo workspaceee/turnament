@@ -19,7 +19,7 @@ export default function Audit() {
   return (
     <div className="px-8 py-8 max-w-[1760px]">
       <PageHeader title="Журнал действий" subtitle="Все изменения сетки, результатов и опасные RCON-команды. Изменения сетки можно отменять последовательно.">
-        <Button onClick={undo} disabled={!lastUndoable} data-testid="audit-undo-button"><Undo2 className="h-4 w-4 mr-1.5" /> Отменить: {lastUndoable ? lastUndoable.summary.slice(0, 40) : "—"}</Button>
+        <Button onClick={undo} disabled={!lastUndoable} data-testid="audit-undo-button" className="max-w-[440px] min-w-0" title={lastUndoable?.summary}><Undo2 className="h-4 w-4 shrink-0" /> <span className="truncate">Отменить: {lastUndoable ? lastUndoable.summary : "—"}</span></Button>
       </PageHeader>
       {!data?.length ? <Empty icon={ScrollText} title="Журнал пуст" /> : (
         <div className="panel overflow-hidden" data-testid="audit-table">

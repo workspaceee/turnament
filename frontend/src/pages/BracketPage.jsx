@@ -65,13 +65,13 @@ export default function BracketPage() {
         <DropdownMenuSeparator />
         {[0, 1].map((i) => (
           <DropdownMenuSub key={i}>
-            <DropdownMenuSubTrigger data-testid={`bracket-menu-slot-${i}`}><Flag className="h-4 w-4 mr-2" /> Слот {i + 1}: {m.teams?.[i]?.name || (m.teams?.[i]?.bye ? "BYE" : "TBD")}</DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="w-56 max-h-80 overflow-auto">
+            <DropdownMenuSubTrigger data-testid={`bracket-menu-slot-${i}`} className="max-w-[260px]" title={m.teams?.[i]?.name}><Flag className="h-4 w-4 mr-2 shrink-0" /> <span className="truncate">Слот {i + 1}: {m.teams?.[i]?.name || (m.teams?.[i]?.bye ? "BYE" : "TBD")}</span></DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="w-64 max-h-80 overflow-auto">
               {m.slots[i].locked && <DropdownMenuItem onClick={() => run(`/matches/${m.id}/slot`, { slot: i, team_id: null }, { success: "Слот возвращён к автоматике", onDone: reload })} data-testid={`bracket-menu-unlock-${i}`}><Unlock className="h-4 w-4 mr-2" /> Вернуть к автоматике</DropdownMenuItem>}
               <DropdownMenuLabel className="text-[11px] text-[hsl(var(--muted-foreground))]">Зафиксировать команду:</DropdownMenuLabel>
               {activeTeams.map((x) => (
                 <DropdownMenuItem key={x.id} onClick={() => run(`/matches/${m.id}/slot`, { slot: i, team_id: x.id }, { success: `${x.name} зафиксирована в ${m.code}`, onDone: reload })}>
-                  <Lock className="h-3.5 w-3.5 mr-2 opacity-50" /> {x.name}
+                  <Lock className="h-3.5 w-3.5 mr-2 shrink-0 opacity-50" /> <span className="truncate" title={x.name}>{x.name}</span>
                 </DropdownMenuItem>
               ))}
             </DropdownMenuSubContent>
@@ -135,11 +135,11 @@ function SeedList({ order, setOrder, teamsById }) {
           className={cn("flex items-center gap-3 rounded-xl border bg-[hsl(var(--surface-1))] px-3 h-12 cursor-grab active:cursor-grabbing transition-colors",
             over === i && drag !== i ? "border-[hsl(var(--ct))]" : "border-[hsl(var(--border))]", drag === i && "opacity-40")}
         >
-          <GripVertical className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
-          <span className="font-mono text-xs font-semibold w-9 h-6 rounded-md bg-[hsl(var(--surface-3))] flex items-center justify-center">#{i + 1}</span>
+          <GripVertical className="h-4 w-4 shrink-0 text-[hsl(var(--muted-foreground))]" />
+          <span className="font-mono text-xs font-semibold w-9 h-6 shrink-0 rounded-md bg-[hsl(var(--surface-3))] flex items-center justify-center">#{i + 1}</span>
           <TeamLogo team={teamsById[id]} size={30} />
-          <span className="font-semibold flex-1 truncate">{teamsById[id]?.name}</span>
-          <div className="flex gap-1">
+          <span className="font-semibold flex-1 min-w-0 truncate" title={teamsById[id]?.name}>{teamsById[id]?.name}</span>
+          <div className="flex gap-1 shrink-0">
             <Button size="icon" variant="ghost" className="h-7 w-7" disabled={i === 0} onClick={() => { const n = [...order]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setOrder(n); }} data-testid={`seed-up-${i}`}>↑</Button>
             <Button size="icon" variant="ghost" className="h-7 w-7" disabled={i === order.length - 1} onClick={() => { const n = [...order]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; setOrder(n); }} data-testid={`seed-down-${i}`}>↓</Button>
           </div>

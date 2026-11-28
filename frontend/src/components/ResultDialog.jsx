@@ -82,12 +82,12 @@ export default function ResultDialog({ match, open, onOpenChange, onDone }) {
             <TabsTrigger value="walkover" data-testid="result-tab-walkover">Тех. победа</TabsTrigger>
           </TabsList>
           <TabsContent value="maps" className="mt-4">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 mb-3 px-1">
-              <div className="flex items-center gap-2 justify-end"><span className="font-semibold truncate">{A?.name}</span><TeamLogo team={A} size={30} /></div>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 mb-3 px-1">
+              <div className="flex items-center gap-2 justify-end min-w-0"><span className="font-semibold text-sm leading-tight line-clamp-2 break-words text-right" title={A?.name}>{A?.name}</span><TeamLogo team={A} size={30} /></div>
               <div className={cn("font-mono text-2xl tabular-nums font-semibold px-3", calc.winner === null ? "text-[hsl(var(--muted-foreground))]" : "")} data-testid="result-series-score">
                 {calc.wa} : {calc.wb}
               </div>
-              <div className="flex items-center gap-2"><TeamLogo team={B} size={30} /><span className="font-semibold truncate">{B?.name}</span></div>
+              <div className="flex items-center gap-2 min-w-0"><TeamLogo team={B} size={30} /><span className="font-semibold text-sm leading-tight line-clamp-2 break-words" title={B?.name}>{B?.name}</span></div>
             </div>
             <div className="space-y-2">
               {rows.map((r, i) => (
@@ -114,7 +114,7 @@ export default function ResultDialog({ match, open, onOpenChange, onDone }) {
               </Button>
             )}
             <div className="mt-3 text-xs text-[hsl(var(--muted-foreground))]">
-              {calc.bad ? <span className="text-red-300" data-testid="result-hint">{calc.bad}</span> : calc.winner === null ? <span data-testid="result-hint">Серия ещё не решена: для победы в BO{bo} нужно {calc.need} победы на картах. Можно сохранить текущий счёт — команда пройдёт дальше, когда серия завершится.</span> : <span className="text-primary inline-flex items-center gap-1" data-testid="result-hint"><Trophy className="h-3.5 w-3.5" /> Победитель: {calc.winner === 0 ? A?.name : B?.name}</span>}
+              {calc.bad ? <span className="text-red-300" data-testid="result-hint">{calc.bad}</span> : calc.winner === null ? <span data-testid="result-hint">Серия ещё не решена: для победы в BO{bo} нужно {calc.need} победы на картах. Можно сохранить текущий счёт — команда пройдёт дальше, когда серия завершится.</span> : <span className="text-primary inline-flex items-center gap-1 break-words" data-testid="result-hint"><Trophy className="h-3.5 w-3.5 shrink-0" /> Победитель: {calc.winner === 0 ? A?.name : B?.name}</span>}
             </div>
           </TabsContent>
           <TabsContent value="walkover" className="mt-4">
@@ -122,7 +122,7 @@ export default function ResultDialog({ match, open, onOpenChange, onDone }) {
             <div className="grid grid-cols-2 gap-3">
               {[A, B].map((t, i) => (
                 <button key={i} data-testid={`walkover-team-${i}`} onClick={() => setWo(i)} className={cn("panel flex items-center gap-3 p-4 text-left transition-colors", wo === i ? "border-primary/70 bg-primary/10" : "hover:bg-[hsl(var(--surface-2))]")}>
-                  <TeamLogo team={t} size={36} /><div><div className="font-semibold">{t?.name}</div><div className="text-xs text-[hsl(var(--muted-foreground))]">Тех. победа 1:0</div></div>
+                  <TeamLogo team={t} size={36} /><div className="min-w-0"><div className="font-semibold text-sm leading-tight line-clamp-2 break-words" title={t?.name}>{t?.name}</div><div className="text-xs text-[hsl(var(--muted-foreground))]">Тех. победа 1:0</div></div>
                 </button>
               ))}
             </div>

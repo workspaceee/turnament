@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bot, Pause, Play, Flame, FlameKindling, Swords, RotateCcw, Repeat, Map as MapIcon, History, MessageSquare, Video, VideoOff, Send, Terminal, Clock, Copy, Zap, RefreshCw } from "lucide-react";
+import { Bot, Pause, Play, Flame, FlameKindling, Swords, RotateCcw, Repeat, Map as MapIcon, History, MessageSquare, Video, VideoOff, Send, Terminal, Clock, Copy, Zap, RefreshCw, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,13 +9,15 @@ import { useApi } from "@/lib/live";
 import { mapMeta, ALL_MAPS, fmtTime } from "@/lib/cs2";
 import { cn } from "@/lib/utils";
 
-const Q = ({ icon: Icon, children, onClick, testId, tone }) => (
+const Q = ({ icon: Icon, children, onClick, testId, tone, disabled, title }) => (
   <button
     type="button"
     onClick={onClick}
+    disabled={disabled}
+    title={title}
     data-testid={testId}
     className={cn(
-      "h-9 inline-flex items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors duration-150 active:scale-[0.98]",
+      "h-9 inline-flex items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors duration-150 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed",
       tone === "ct" ? "border-[hsl(var(--ct)/0.4)] bg-[hsl(var(--ct)/0.08)] hover:bg-[hsl(var(--ct)/0.18)]" :
       tone === "t" ? "border-[hsl(var(--t)/0.4)] bg-[hsl(var(--t)/0.08)] hover:bg-[hsl(var(--t)/0.18)]" :
       "border-[hsl(var(--border))] bg-[hsl(var(--surface-2))] hover:bg-[hsl(var(--surface-3))]"
@@ -34,13 +36,16 @@ export default function RconPanel({ server, mapPool, vars = {}, compact = false 
   const [say, setSay] = useState("");
   const [backups, setBackups] = useState(null);
   const [loadingB, setLoadingB] = useState(false);
+  const [backupsWarn, setBackupsWarn] = useState(null);
+  const caps = server.capabilities || {};
   const { data: presets } = useApi("/presets", { poll: 0 });
   const [presetId, setPresetId] = useState("");
 
   const action = async (a, arg, label) => {
     const r = await call("post", `/servers/${sid}/action`, { action: a, arg }).catch(() => null);
     if (!r) return;
-    if (r.ok) toast.success(label || r.command, { description: r.response ? r.response.slice(0, 160) : undefined });
+    if (r.ok && r.warning) toast.warning(label || r.command, { description: r.warning });
+    else if (r.ok) toast.success(label || r.command, { description: r.response ? r.response.slice(0, 160) : undefined });
     else toast.error(`RCON: ${r.error}`);
     return r;
   };
@@ -48,7 +53,9 @@ export default function RconPanel({ server, mapPool, vars = {}, compact = false 
     if (!p) return;
     const r = await call("post", `/servers/${sid}/preset`, { preset_id: p.id, team1: vars.team1 || "", team2: vars.team2 || "", map: vars.map || "" }).catch(() => null);
     if (!r) return;
-    if (r.ok) toast.success(`Пресет «${p.name}» применён`, { description: `${r.results.length} команд` });
+    const warned = r.results.filter((x) => x.warning);
+    if (r.ok && warned.length) toast.warning(`Пресет «${p.name}» применён с предупреждениями`, { description: warned[0].warning });
+    else if (r.ok) toast.success(`Пресет «${p.name}» применён`, { description: `${r.results.length} команд` });
     else toast.error(`Остановлено на: ${r.results[r.results.length - 1]?.command}`, { description: r.results[r.results.length - 1]?.error });
   };
   const findPreset = (re) => (presets || []).find((p) => re.test(p.name));
@@ -56,7 +63,7 @@ export default function RconPanel({ server, mapPool, vars = {}, compact = false 
     setLoadingB(true);
     const r = await call("get", `/servers/${sid}/backups`).catch(() => null);
     setLoadingB(false);
-    if (r) setBackups(r.files);
+    if (r) { setBackups(r.files); setBackupsWarn(r.disabled ? r.warning : null); }
   };
   const pool = [...new Set([...(mapPool || []), ...ALL_MAPS])];
 
@@ -74,11 +81,11 @@ export default function RconPanel({ server, mapPool, vars = {}, compact = false 
             <Q icon={Play} onClick={() => runPreset(findPreset(/live/i))} testId="rcon-live-button">Live</Q>
             <Q icon={Clock} onClick={() => action("timeout_ct", null, "Тайм-аут CT")} testId="rcon-timeout-ct-button" tone="ct">Тайм-аут CT</Q>
             <Q icon={Clock} onClick={() => action("timeout_t", null, "Тайм-аут T")} testId="rcon-timeout-t-button" tone="t">Тайм-аут T</Q>
-            <Q icon={Video} onClick={() => action("record_start", `${(vars.match || "demo")}_${Date.now()}`.replace(/\W+/g, "_"), "Запись демо начата")} testId="rcon-record-start-button">Запись демо</Q>
-            <Q icon={VideoOff} onClick={() => action("record_stop", null, "Запись остановлена")} testId="rcon-record-stop-button">Стоп демо</Q>
+            <Q icon={Video} disabled={caps.gotv === false} title={caps.gotv === false ? "GOTV выключен на сервере (tv_enable 0)" : undefined} onClick={() => action("record_start", `${(vars.match || "demo")}_${Date.now()}`.replace(/\W+/g, "_"), "Запись демо начата")} testId="rcon-record-start-button">Запись демо</Q>
+            <Q icon={VideoOff} disabled={caps.gotv === false} title={caps.gotv === false ? "GOTV выключен на сервере (tv_enable 0)" : undefined} onClick={() => action("record_stop", null, "Запись остановлена")} testId="rcon-record-stop-button">Стоп демо</Q>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            <HoldButton onConfirm={() => action("restart", null, "Матч перезапущен")} testId="server-restart-hold-button"><RotateCcw className="h-4 w-4" /> Рестарт матча (удерживайте)</HoldButton>
+            <HoldButton onConfirm={() => action("restart", null, "Матч перезапущен")} testId="server-restart-hold-button" title="Удерживайте, чтобы перезапустить матч"><RotateCcw className="h-4 w-4" /> Рестарт матча · удерживайте</HoldButton>
             <HoldButton tone="warn" onConfirm={() => action("swap_teams", null, "Команды поменяны сторонами")} testId="server-swap-teams-hold-button"><Repeat className="h-4 w-4" /> Смена сторон</HoldButton>
           </div>
         </Section>
@@ -91,14 +98,16 @@ export default function RconPanel({ server, mapPool, vars = {}, compact = false 
             <HoldButton tone="warn" onConfirm={() => action("changelevel", mapSel, `Смена карты: ${mapSel}`)} testId="rcon-changelevel-hold-button">changelevel</HoldButton>
           </div>
           <div className="flex gap-2 mt-2">
-            <Input value={workshop} onChange={(e) => setWorkshop(e.target.value.replace(/\D/g, ""))} placeholder="Workshop ID карты" className="h-9 font-mono" data-testid="rcon-workshop-input" />
-            <HoldButton tone="warn" disabled={!workshop} onConfirm={() => action("workshop_map", workshop, `Workshop карта ${workshop}`)} testId="rcon-workshop-hold-button">Workshop</HoldButton>
+            <Input value={workshop} disabled={caps.workshop_blocked} onChange={(e) => setWorkshop(e.target.value.replace(/\D/g, ""))} placeholder={caps.workshop_blocked ? "Workshop-карты заблокированы хостингом" : "Workshop ID карты"} className="h-9 font-mono" data-testid="rcon-workshop-input" />
+            <HoldButton tone="warn" disabled={!workshop || caps.workshop_blocked} onConfirm={() => action("workshop_map", workshop, `Workshop карта ${workshop}`)} testId="rcon-workshop-hold-button">Workshop</HoldButton>
           </div>
         </Section>
 
         <Section title="Откат раунда (бэкапы)" icon={History} right={<Button size="sm" variant="ghost" onClick={loadBackups} disabled={loadingB} data-testid="rcon-backups-load-button"><RefreshCw className={cn("h-3.5 w-3.5 mr-1", loadingB && "animate-spin")} /> Загрузить</Button>}>
           {backups === null ? (
             <div className="text-xs text-[hsl(var(--muted-foreground))]">Нажмите «Загрузить» — список из <code>mp_backup_restore_list_files</code>. Восстановление: пауза → restore → матч остаётся на паузе.</div>
+          ) : backupsWarn ? (
+            <div className="text-xs text-amber-200/90 flex gap-2" data-testid="rcon-backups-disabled"><AlertTriangle className="h-3.5 w-3.5 mt-px shrink-0 text-amber-300" /> {backupsWarn}</div>
           ) : backups.length === 0 ? (
             <div className="text-xs text-amber-300">Бэкапов нет. Включите <code>mp_backup_round_auto 1</code> <Button size="sm" variant="link" className="h-auto p-0 text-xs" onClick={() => action("backups_enable", null, "Автобэкапы включены")}>включить</Button></div>
           ) : (
@@ -205,8 +214,9 @@ export function Console({ sid, tall }) {
               {l.source && l.source !== "console" && <span className="text-[10px] text-[hsl(var(--muted-foreground))]">[{l.source}]</span>}
               <span className="ml-auto text-[10px] text-[hsl(var(--muted-foreground))]">{l.ms}ms</span>
             </div>
-            {l.ok ? (l.response ? <div className="console-out text-white/80 pl-4 border-l border-[hsl(var(--border))] ml-1 mt-0.5">{l.response}</div> : null)
-              : <div className="text-red-300 pl-4">✖ {l.error}</div>}
+            {l.response ? <div className="console-out text-white/80 pl-4 border-l border-[hsl(var(--border))] ml-1 mt-0.5 break-words">{l.response}</div> : l.ok ? <div className="pl-4 ml-1 mt-0.5 text-[hsl(var(--muted-foreground))]">✓ выполнено (сервер ничего не ответил)</div> : null}
+            {!l.ok && <div className="text-red-300 pl-4 mt-0.5 break-words" data-testid="rcon-console-error">✖ {l.error}</div>}
+            {l.ok && l.warning && <div className="text-amber-300 pl-4 mt-0.5 break-words" data-testid="rcon-console-warning">⚠ {l.warning}</div>}
           </div>
         ))}
       </div>

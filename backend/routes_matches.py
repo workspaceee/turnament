@@ -503,9 +503,17 @@ async def launch(mid: str, body: LaunchIn, request: Request):
     t = await get_or_404("tournaments", m["tournament_id"])
     first_map = m["maps"][0]["map"] if m.get("maps") else None
     results = []
+    caps = srv.get("capabilities") or {}
+    if (manager.runtime.get(sid) or {}).get("state") != "online":
+        await manager.poll_one(srv)
+        rt = manager.runtime.get(sid) or {}
+        if rt.get("state") != "online":
+            raise HTTPException(400, f"Сервер «{srv['name']}» не в сети: {rt.get('last_error') or 'нет ответа'}")
     if body.mode == "matchzy":
         if not m.get("maps") or len(m["maps"]) < m["best_of"]:
             raise HTTPException(400, "Для MatchZy сначала завершите вето или задайте все карты серии")
+        if caps.get("matchzy") is False:
+            raise HTTPException(400, "На сервере не установлен плагин MatchZy — используйте запуск «RCON + пресет» или установите MatchZy")
         base = base_url(request, body.panel_url)
         key = m["webhook_key"]
         cmds = [f'matchzy_remote_log_url "{base}/api/matchzy/events/{mid}?key={key}"',
@@ -518,6 +526,8 @@ async def launch(mid: str, body: LaunchIn, request: Request):
         if preset:
             cmds += render(preset["commands"], vs)
         if first_map and first_map.isdigit():
+            if caps.get("workshop_blocked"):
+                raise HTTPException(400, "Хостинг блокирует host_workshop_map (плагин HostWorkShopMapBlocker) — выберите стандартную карту")
             cmds.append(f"host_workshop_map {first_map}")
         elif first_map:
             cmds.append(f"changelevel {first_map}")

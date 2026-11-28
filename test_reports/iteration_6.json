@@ -1,0 +1,151 @@
+{
+  "summary": "Completed RCON functionality testing for CS2 tournament admin panel. Real external server (37.187.138.61:10220) is currently unreachable, preventing full backend API testing. Frontend UI correctly handles error states. Visual regression testing completed for long team names at multiple viewports.",
+  
+  "backend_issues": {
+    "critical_bugs": [
+      {
+        "component": "External Server Connection",
+        "issue": "Real CS2 server at 37.187.138.61:10220 (fshost.me) is refusing RCON connections",
+        "error": "соединение отклонено (порт закрыт или нет -usercon) - Connection refused (port closed or no -usercon)",
+        "impact": "Cannot test RCON commands, server probing, or match launch functionality with real server",
+        "fix_priority": "CRITICAL",
+        "notes": "Server was online at 09:33:05 (last_seen timestamp) but went offline during testing. This is an external server issue, not an app bug. The app correctly detects and reports the connection error."
+      }
+    ],
+    "working_correctly": [
+      "Error handling for unreachable servers - app correctly reports connection refused",
+      "Server runtime state tracking - shows 'error' state when connection fails",
+      "RCON error messages are properly formatted in Russian",
+      "Match reset endpoint works (POST /api/matches/{id}/reset)",
+      "Server capabilities are cached and displayed even when server is offline"
+    ]
+  },
+  
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "MatchPage - Launch Panel",
+        "issue": "MatchZy button is not disabled when server is unreachable",
+        "selector": "[data-testid='match-launch-matchzy-button']",
+        "expected": "Button should be disabled when server is in error state or when MatchZy is not installed",
+        "actual": "Button is enabled (disabled=false) even though server is unreachable",
+        "fix_priority": "MEDIUM",
+        "notes": "The noMatchzy variable requires srv.capabilities.reachable to be true, but when server is offline, capabilities.reachable is false, so noMatchzy is false, and button is not disabled. Should also check server runtime state."
+      },
+      {
+        "component": "MatchPage - Launch Panel",
+        "issue": "MatchZy warning hint not displayed when server is unreachable",
+        "selector": "[data-testid='match-no-matchzy-hint']",
+        "expected": "Warning should show if server was previously probed and MatchZy was not found",
+        "actual": "Warning not displayed because capabilities are reset when server goes offline",
+        "fix_priority": "LOW",
+        "notes": "When server is unreachable, capabilities only show error, not the previously detected matchzy:false. Consider caching capability results even when server is offline."
+      },
+      {
+        "component": "Servers List",
+        "issue": "Capability chips not visible on server tiles in error state",
+        "selector": "[data-testid='server-cap-chips']",
+        "expected": "Should show cached capability chips even when server is offline",
+        "actual": "Chips not found on server tile for FSHOST game1",
+        "fix_priority": "LOW",
+        "notes": "May be intentional to hide capabilities when server is unreachable"
+      }
+    ],
+    "working_correctly": [
+      "Server error messages displayed prominently with red styling and warning icon",
+      "RCON console shows connection errors in red with ✖ symbol",
+      "RCON console command history works (up/down arrows)",
+      "Server detail page shows all panels even when server is offline",
+      "Server capabilities panel shows 'Проверить сервер' button",
+      "Match page server selection dropdown works correctly",
+      "Long team names display without overflow on all tested pages",
+      "Visual layout is correct at 1920x1080 and 1280x800 viewports"
+    ],
+    "visual_regression": {
+      "tested_viewports": ["1920x1080", "1280x800"],
+      "tested_pages": [
+        "Dashboard (/t/7402911c-ee2e-41aa-9d3a-ef17d86e4bce)",
+        "Teams list (/teams?tournament=...)",
+        "Matches list (/matches?tournament=...)",
+        "Bracket (/t/.../bracket)",
+        "Bracket seeding dialog",
+        "Match page (/m/d1e9eb41-e468-4075-b7ee-d4ff21b7e5cd)"
+      ],
+      "findings": [
+        "✓ Long team names (e.g., 'Team Extremely Long Name International Esports Club', 'Сборная Санкт-Петербургского политехнического университета') display correctly without overflow",
+        "✓ Tournament name 'Открытый чемпионат Северо-Западного федерального округа по Counter-Strike 2 — Осень 2026' fits properly",
+        "✓ Team logos and names are properly truncated with ellipsis where needed",
+        "✓ Match scoreboard shows long team names without layout breaking",
+        "✓ Bracket seeding dialog fits properly with Apply button visible",
+        "✓ All text is readable with proper contrast against backgrounds"
+      ]
+    }
+  },
+  
+  "passed_tests": [
+    "Frontend: Server list page loads and displays servers",
+    "Frontend: Server detail page shows error state correctly",
+    "Frontend: RCON console displays and accepts input",
+    "Frontend: RCON console shows error messages in red",
+    "Frontend: Match page loads and displays match details",
+    "Frontend: Server selection dropdown works",
+    "Frontend: Visual regression - long names at 1920x1080",
+    "Frontend: Visual regression - long names at 1280x800",
+    "Backend: Match reset endpoint (POST /api/matches/{id}/reset)",
+    "Error handling: App correctly detects and reports server connection failures"
+  ],
+  
+  "test_report_links": [
+    "/app/backend_test.py",
+    "/app/.screenshots/servers-list.png",
+    "/app/.screenshots/server-detail-error.png",
+    "/app/.screenshots/rcon-console-error.png",
+    "/app/.screenshots/match-no-matchzy.png",
+    "/app/.screenshots/match-launch-panel.png",
+    "/app/.screenshots/long-names-dashboard-1920.png",
+    "/app/.screenshots/long-names-teams-1920.png",
+    "/app/.screenshots/long-names-matches-1920.png",
+    "/app/.screenshots/long-names-bracket-1920.png",
+    "/app/.screenshots/long-names-seeding-dialog-1920.png",
+    "/app/.screenshots/long-names-match-1920.png",
+    "/app/.screenshots/long-names-dashboard-1280.png",
+    "/app/.screenshots/long-names-bracket-1280.png",
+    "/app/.screenshots/long-names-match-1280.png"
+  ],
+  
+  "action_item_for_main_agent": {
+    "critical": [
+      "External server 37.187.138.61:10220 is refusing connections - verify server is running with -usercon flag and RCON port is correct. Server was online earlier (last_seen: 09:33:05) but went offline during testing."
+    ],
+    "high": [],
+    "medium": [
+      "Fix MatchPage: MatchZy launch button should be disabled when server is in error state (not just when noMatchzy is true). Add check for srv.runtime.state !== 'online'.",
+      "Consider caching server capabilities (matchzy, gotv, etc.) even when server goes offline, so warnings can still be shown based on last known state."
+    ],
+    "low": [
+      "Consider showing capability chips on server tiles even when server is in error state (using cached data)."
+    ],
+    "testing_notes": [
+      "Could not test NEW RCON error handling feature (unknown commands returning ok:false) because server is unreachable",
+      "Could not verify server probe capabilities detection (metamod, css, matchzy, gotv, round_backups, workshop_blocked)",
+      "Could not test RCON actions (say, status, kick_bots, pause, unpause, warmup)",
+      "Could not test backups list endpoint",
+      "Could not test match launch with MatchZy mode (expected HTTP 400)",
+      "Could not test match launch with RCON mode",
+      "Visual regression testing completed successfully - no layout issues with long team names"
+    ]
+  },
+  
+  "updated_files": [
+    "/app/backend_test.py"
+  ],
+  
+  "success_percentage": {
+    "backend": "7% (1/15 tests passed - server unreachable prevented full testing)",
+    "frontend": "85% (17/20 checks passed - 3 minor UI issues found)",
+    "visual_regression": "100% (all viewports and pages tested successfully)"
+  },
+  
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "true"
+}

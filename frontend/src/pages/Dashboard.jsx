@@ -41,7 +41,7 @@ export default function Dashboard() {
   const steps = [
     { id: "teams", title: "Команды", text: `${t.team_count} добавлено`, done: t.team_count >= minTeams, to: `/t/${tid}/teams`, icon: Users },
     { id: "settings", title: "Настройки", text: `BO${t.default_bo} · пул ${t.map_pool.length} карт`, done: t.map_pool.length >= 5, to: `/t/${tid}/settings`, icon: Settings2 },
-    { id: "seed", title: "Посев и старт", text: t.status === "draft" ? "сетка не запущена" : "сетка запущена", done: t.status !== "draft", to: `/t/${tid}/bracket`, icon: GitBranch },
+    { id: "seed", title: "Посев и старт", text: t.status === "draft" ? "ещё не запущена" : "сетка запущена", done: t.status !== "draft", to: `/t/${tid}/bracket`, icon: GitBranch },
     { id: "play", title: "Матчи", text: ms.length ? `${done} из ${ms.length} сыграно` : "—", done: ms.length > 0 && done === ms.length, to: `/t/${tid}/matches`, icon: Swords },
     { id: "final", title: "Итоги", text: t.status === "finished" ? "турнир завершён" : "после финала", done: t.status === "finished", icon: Trophy },
   ];
@@ -72,10 +72,10 @@ export default function Dashboard() {
                 {s.done ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
               </span>
               <div className="min-w-0">
-                <div className={cn("text-sm font-semibold", !s.done && !cur && "text-[hsl(var(--muted-foreground))]")}>{s.title}</div>
-                <div className="text-xs text-[hsl(var(--muted-foreground))] truncate">{s.text}</div>
+                <div className={cn("text-sm font-semibold leading-tight", !s.done && !cur && "text-[hsl(var(--muted-foreground))]")}>{s.title}</div>
+                <div className="text-xs text-[hsl(var(--muted-foreground))] leading-snug mt-0.5 line-clamp-2" title={s.text}>{s.text}</div>
               </div>
-              {cur && s.to && <ChevronRight className="h-4 w-4 ml-auto text-[hsl(var(--primary))]" />}
+              {cur && s.to && <ChevronRight className="h-4 w-4 ml-auto shrink-0 text-[hsl(var(--primary))]" />}
             </div>
           );
           return s.to ? <Link key={s.id} to={s.to} data-testid={`workflow-step-${s.id}`}>{inner}</Link> : <div key={s.id} data-testid={`workflow-step-${s.id}`}>{inner}</div>;
@@ -177,16 +177,25 @@ export function MatchRow({ m, servers, cta }) {
   const live = m.live;
   const isLive = ["live", "paused"].includes(m.status) && live;
   return (
-    <div className="row-card group flex items-center gap-4 px-4 h-[60px] cursor-pointer" onClick={() => nav(`/m/${m.id}`)} data-testid="dashboard-match-row">
-      <div className="w-14 shrink-0"><div className="font-mono text-xs font-semibold">{m.code}</div><div className="text-[10px] text-[hsl(var(--muted-foreground))]">BO{m.best_of}</div></div>
-      <div className="flex items-center gap-2.5 flex-1 justify-end min-w-0"><span className="truncate font-semibold">{m.teams?.[0]?.name}</span><TeamLogo team={m.teams?.[0]} size={30} /></div>
-      <div className={cn("t-score text-xl w-20 text-center", isLive && "text-[hsl(var(--live))]")}>
-        {isLive ? `${live.score_a}:${live.score_b}` : `${sc[0]}:${sc[1]}`}
+    <div className="row-card group flex items-center gap-4 px-4 py-2.5 cursor-pointer" onClick={() => nav(`/m/${m.id}`)} data-testid="dashboard-match-row">
+      <div className="w-12 shrink-0"><div className="font-mono text-xs font-semibold">{m.code}</div><div className="text-[10px] text-[hsl(var(--muted-foreground))]">BO{m.best_of}</div></div>
+      <div className="flex-1 min-w-0 space-y-1">
+        {[0, 1].map((i) => {
+          const t = m.teams?.[i];
+          const val = isLive ? (i === 0 ? live.score_a : live.score_b) : sc[i];
+          const win = m.winner_team_id && t?.id === m.winner_team_id;
+          return (
+            <div key={i} className="flex items-center gap-2.5 min-w-0">
+              <TeamLogo team={t} size={22} />
+              <span className={cn("truncate text-sm font-semibold", !t && "italic font-normal text-[hsl(var(--muted-foreground))]")} title={t?.name}>{t?.name || "TBD"}</span>
+              <span className={cn("ml-auto pl-2 t-score text-base w-7 text-right shrink-0", isLive && "text-[hsl(var(--live))]", win && "text-[hsl(var(--primary))]")}>{val ?? 0}</span>
+            </div>
+          );
+        })}
       </div>
-      <div className="flex items-center gap-2.5 flex-1 min-w-0"><TeamLogo team={m.teams?.[1]} size={30} /><span className="truncate font-semibold">{m.teams?.[1]?.name}</span></div>
-      <span className="text-xs text-[hsl(var(--muted-foreground))] w-28 truncate inline-flex items-center gap-1.5"><Server className="h-3.5 w-3.5 shrink-0" />{srv ? srv.name : "—"}</span>
-      <StatusPill status={m.status} />
-      {cta && <Button size="sm" variant="secondary" className="group-hover:bg-[hsl(var(--primary))] group-hover:text-black" data-testid="dashboard-match-cta">{cta}</Button>}
+      <span className="hidden xl:inline-flex text-xs text-[hsl(var(--muted-foreground))] w-24 shrink-0 items-center gap-1.5 min-w-0" title={srv?.name}><Server className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{srv ? srv.name : "—"}</span></span>
+      <StatusPill status={m.status} className="shrink-0" />
+      {cta && <Button size="sm" variant="secondary" className="shrink-0 group-hover:bg-[hsl(var(--primary))] group-hover:text-black" data-testid="dashboard-match-cta">{cta}</Button>}
     </div>
   );
 }
