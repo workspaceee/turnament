@@ -85,7 +85,7 @@ export default function RconPanel({ server, mapPool, vars = {}, compact = false 
 
         <Section title="Смена карты" icon={MapIcon}>
           <div className="flex gap-2">
-            <select data-testid="rcon-map-select" value={mapSel} onChange={(e) => setMapSel(e.target.value)} className="h-9 flex-1 rounded-md border border-[hsl(var(--input))] bg-[hsl(var(--surface-2))] px-2 text-sm">
+            <select data-testid="rcon-map-select" value={mapSel} onChange={(e) => setMapSel(e.target.value)} className="select-native flex-1">
               {pool.map((m) => <option key={m} value={m}>{mapMeta(m).name} · {m}</option>)}
             </select>
             <HoldButton tone="warn" onConfirm={() => action("changelevel", mapSel, `Смена карты: ${mapSel}`)} testId="rcon-changelevel-hold-button">changelevel</HoldButton>
@@ -123,7 +123,7 @@ export default function RconPanel({ server, mapPool, vars = {}, compact = false 
             <Button type="submit" variant="secondary" data-testid="rcon-say-send-button"><Send className="h-4 w-4" /></Button>
           </form>
           <div className="flex gap-2 mt-2">
-            <select data-testid="rcon-preset-select" value={presetId} onChange={(e) => setPresetId(e.target.value)} className="h-9 flex-1 rounded-md border border-[hsl(var(--input))] bg-[hsl(var(--surface-2))] px-2 text-sm">
+            <select data-testid="rcon-preset-select" value={presetId} onChange={(e) => setPresetId(e.target.value)} className="select-native flex-1">
               <option value="">Выберите пресет конфига…</option>
               {(presets || []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
@@ -142,7 +142,7 @@ function Section({ title, icon: Icon, children, right }) {
   return (
     <div className="panel p-4">
       <div className="flex items-center justify-between mb-3">
-        <div className="text-xs uppercase tracking-[0.14em] text-[hsl(var(--muted-foreground))] flex items-center gap-2"><Icon className="h-3.5 w-3.5" /> {title}</div>
+        <div className="t-section flex items-center gap-2"><Icon className="h-3.5 w-3.5" /> {title}</div>
         {right}
       </div>
       {children}
@@ -192,7 +192,7 @@ export function Console({ sid, tall }) {
   return (
     <div className="panel flex flex-col overflow-hidden" data-testid="rcon-console" style={{ height: tall ? "calc(100vh - 230px)" : 420, minHeight: 360 }}>
       <div className="flex items-center justify-between px-4 h-11 border-b border-[hsl(var(--border))]">
-        <div className="text-xs uppercase tracking-[0.14em] text-[hsl(var(--muted-foreground))] flex items-center gap-2"><Terminal className="h-3.5 w-3.5" /> RCON-консоль</div>
+        <div className="t-section flex items-center gap-2"><Terminal className="h-3.5 w-3.5" /> RCON-консоль</div>
         <Button size="sm" variant="ghost" disabled={!last} onClick={() => { navigator.clipboard?.writeText(last?.response || ""); toast.success("Скопировано"); }} data-testid="rcon-copy-last-button"><Copy className="h-3.5 w-3.5 mr-1" /> Копировать ответ</Button>
       </div>
       <div ref={box} className="flex-1 overflow-auto surface-0 p-4 font-mono text-xs leading-5 space-y-2" data-testid="rcon-console-output">

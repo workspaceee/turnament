@@ -73,7 +73,7 @@ export default function ResultDialog({ match, open, onOpenChange, onDone }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl bg-[hsl(var(--surface-1))]" data-testid="result-dialog">
         <DialogHeader>
-          <DialogTitle className="font-display">Результат матча {match.code} · BO{bo}</DialogTitle>
+          <DialogTitle className="t-h2">Результат матча {match.code} · BO{bo}</DialogTitle>
           <DialogDescription>Введите счёт по картам — победитель серии определится автоматически и продвинется по сетке.</DialogDescription>
         </DialogHeader>
         <Tabs value={tab} onValueChange={setTab}>
@@ -96,7 +96,7 @@ export default function ResultDialog({ match, open, onOpenChange, onDone }) {
                     data-testid={`result-map-select-${i}`}
                     value={r.map}
                     onChange={(e) => set(i, "map", e.target.value)}
-                    className="h-9 rounded-md border border-[hsl(var(--input))] bg-[hsl(var(--surface-2))] px-2 text-sm"
+                    className="select-native"
                   >
                     <option value="">Карта {i + 1}</option>
                     {[...new Set([r.map, ...(match.tournament?.map_pool || []), ...ALL_MAPS].filter(Boolean))].map((m) => <option key={m} value={m}>{mapMeta(m).name}</option>)}

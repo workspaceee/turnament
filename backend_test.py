@@ -8,7 +8,7 @@ import sys
 import time
 from datetime import datetime
 
-BASE_URL = "https://cs2-tourney-hub-3--8rp8xb21.preview.emergentagent.com/api"
+BASE_URL = "https://design-polish-176--1du1e0ey.preview.emergentagent.com/api"
 
 class CS2TournamentTester:
     def __init__(self):

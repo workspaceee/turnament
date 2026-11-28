@@ -155,8 +155,8 @@
     }
   },
   "environment_info": {
-    "backend_url": "https://cs2-tourney-hub-3--8rp8xb21.preview.emergentagent.com/api",
-    "frontend_url": "https://cs2-tourney-hub-3--8rp8xb21.preview.emergentagent.com",
+    "backend_url": "https://design-polish-176--1du1e0ey.preview.emergentagent.com/api",
+    "frontend_url": "https://design-polish-176--1du1e0ey.preview.emergentagent.com",
     "fake_cs2_server": "127.0.0.1:27015 (running)",
     "database": "MongoDB (working)",
     "test_data": "Test Cup tournament with 5 teams exists"

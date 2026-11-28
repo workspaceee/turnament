@@ -35,7 +35,7 @@ export default function Servers() {
           <Button onClick={() => setEdit({ name: "", host: "", port: 27015, password: "", notes: "" })}>Добавить сервер</Button>
         </Empty>
       )}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 2xl:grid-cols-4 gap-4">
         {(servers || []).map((s) => {
           const rt = s.runtime || {};
           const st = SERVER_STATE[rt.state] || SERVER_STATE.offline;
@@ -44,7 +44,7 @@ export default function Servers() {
             <div key={s.id} className="panel p-5 flex flex-col" data-testid="server-tile">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2"><span className={cn("h-2.5 w-2.5 rounded-full", st.dot, rt.state === "online" && "shadow-[0_0_10px_rgb(52,211,153)]")} /><span className="font-display text-lg font-semibold truncate">{s.name}</span></div>
+                  <div className="flex items-center gap-2"><span className={cn("h-2.5 w-2.5 rounded-full", st.dot, rt.state === "online" && "shadow-[0_0_10px_rgb(52,211,153)]")} /><span className="t-card text-[17px] truncate">{s.name}</span></div>
                   <div className="font-mono text-xs text-[hsl(var(--muted-foreground))] mt-0.5">{s.host}:{s.port}</div>
                 </div>
                 <div className="flex gap-1">
@@ -55,7 +55,7 @@ export default function Servers() {
               </div>
               <div className="grid grid-cols-3 gap-2 mt-4">
                 <Metric icon={MapIcon} label="Карта" value={rt.map ? mapMeta(rt.map).name : "—"} />
-                <Metric icon={Users} label="Игроки" value={rt.state === "online" ? `${rt.players ?? 0}${rt.bots ? ` +${rt.bots}🤖` : ""}` : "—"} />
+                <Metric icon={Users} label="Игроки" value={rt.state === "online" ? `${rt.players ?? 0}${rt.bots ? ` + ${rt.bots} бот.` : ""}` : "—"} />
                 <Metric icon={Activity} label="RCON" value={rt.latency_ms ? `${rt.latency_ms} ms` : st.label} />
               </div>
               {rt.last_error && rt.state !== "online" && <div className="mt-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200 flex gap-2" data-testid="server-error"><AlertTriangle className="h-4 w-4 shrink-0" /> {rt.last_error}</div>}
@@ -81,9 +81,9 @@ export default function Servers() {
 }
 
 const Metric = ({ icon: Icon, label, value }) => (
-  <div className="rounded-md bg-[hsl(var(--surface-2))] px-3 py-2">
-    <div className="text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))] flex items-center gap-1"><Icon className="h-3 w-3" /> {label}</div>
-    <div className="text-sm font-medium mt-0.5 truncate font-mono">{value}</div>
+  <div className="panel-inset px-3 py-2.5">
+    <div className="eyebrow !text-[10px] flex items-center gap-1"><Icon className="h-3 w-3" /> {label}</div>
+    <div className="text-sm font-semibold mt-1 truncate">{value}</div>
   </div>
 );
 
@@ -102,18 +102,18 @@ export function ServerDialog({ server, onClose, onSaved }) {
   return (
     <Dialog open={!!server} onOpenChange={(o) => { if (!o) { onClose(); setF(null); } }}>
       <DialogContent className="max-w-lg bg-[hsl(var(--surface-1))]" data-testid="server-dialog">
-        <DialogHeader><DialogTitle className="font-display">{server?.id ? "Редактирование сервера" : "Новый сервер"}</DialogTitle><DialogDescription>Сервер CS2 должен быть запущен с флагом <code className="text-white">-usercon</code> и заданным <code className="text-white">rcon_password</code>.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle className="t-h2">{server?.id ? "Редактирование сервера" : "Новый сервер"}</DialogTitle><DialogDescription>Сервер CS2 должен быть запущен с флагом <code className="text-white">-usercon</code> и заданным <code className="text-white">rcon_password</code>.</DialogDescription></DialogHeader>
         {f && (
           <form onSubmit={save} className="space-y-3">
-            <div><label className="text-xs text-[hsl(var(--muted-foreground))]">Название</label><Input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Сервер #1" className="mt-1" data-testid="server-name-input" required /></div>
+            <div><label className="t-label">Название</label><Input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Сервер #1" className="mt-1" data-testid="server-name-input" required /></div>
             <div className="grid grid-cols-[1fr_120px] gap-3">
-              <div><label className="text-xs text-[hsl(var(--muted-foreground))]">IP / хост</label><Input value={f.host} onChange={(e) => set("host", e.target.value)} placeholder="192.168.1.20" className="mt-1 font-mono" data-testid="server-host-input" required /></div>
-              <div><label className="text-xs text-[hsl(var(--muted-foreground))]">Порт</label><Input type="number" value={f.port} onChange={(e) => set("port", e.target.value)} className="mt-1 font-mono" data-testid="server-port-input" required /></div>
+              <div><label className="t-label">IP / хост</label><Input value={f.host} onChange={(e) => set("host", e.target.value)} placeholder="192.168.1.20" className="mt-1 font-mono" data-testid="server-host-input" required /></div>
+              <div><label className="t-label">Порт</label><Input type="number" value={f.port} onChange={(e) => set("port", e.target.value)} className="mt-1 font-mono" data-testid="server-port-input" required /></div>
             </div>
-            <div><label className="text-xs text-[hsl(var(--muted-foreground))]">RCON-пароль {server?.id && "(оставьте пустым, чтобы не менять)"}</label><Input type="password" value={f.password} onChange={(e) => set("password", e.target.value)} className="mt-1 font-mono" data-testid="server-password-input" required={!server?.id} autoComplete="new-password" /></div>
+            <div><label className="t-label">RCON-пароль {server?.id && "(оставьте пустым, чтобы не менять)"}</label><Input type="password" value={f.password} onChange={(e) => set("password", e.target.value)} className="mt-1 font-mono" data-testid="server-password-input" required={!server?.id} autoComplete="new-password" /></div>
             <div className="grid grid-cols-[120px_1fr] gap-3">
-              <div><label className="text-xs text-[hsl(var(--muted-foreground))]">GOTV порт</label><Input type="number" value={f.gotv_port || ""} onChange={(e) => set("gotv_port", e.target.value)} className="mt-1 font-mono" data-testid="server-gotv-input" /></div>
-              <div><label className="text-xs text-[hsl(var(--muted-foreground))]">Заметки</label><Input value={f.notes || ""} onChange={(e) => set("notes", e.target.value)} className="mt-1" data-testid="server-notes-input" /></div>
+              <div><label className="t-label">GOTV порт</label><Input type="number" value={f.gotv_port || ""} onChange={(e) => set("gotv_port", e.target.value)} className="mt-1 font-mono" data-testid="server-gotv-input" /></div>
+              <div><label className="t-label">Заметки</label><Input value={f.notes || ""} onChange={(e) => set("notes", e.target.value)} className="mt-1" data-testid="server-notes-input" /></div>
             </div>
             <DialogFooter><Button type="button" variant="ghost" onClick={() => { onClose(); setF(null); }}>Отмена</Button><Button type="submit" data-testid="server-save-button">Сохранить</Button></DialogFooter>
           </form>
@@ -134,7 +134,7 @@ function BroadcastDialog({ open, onOpenChange, servers }) {
   return (
     <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) setRes(null); }}>
       <DialogContent className="max-w-xl bg-[hsl(var(--surface-1))]" data-testid="broadcast-dialog">
-        <DialogHeader><DialogTitle className="font-display">Команда на несколько серверов</DialogTitle><DialogDescription>Например, объявление в чат всем или общая пауза.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle className="t-h2">Команда на несколько серверов</DialogTitle><DialogDescription>Например, объявление в чат всем или общая пауза.</DialogDescription></DialogHeader>
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-sm"><Checkbox checked={sel.length === servers.length && servers.length > 0} onCheckedChange={(v) => setSel(v ? servers.map((s) => s.id) : [])} data-testid="broadcast-select-all" /> Все серверы</label>
           {servers.map((s) => (

@@ -137,3 +137,11 @@
 - Cause: dialog only allowed saving a decided series (BO3 needs 2 map wins)
 - Added POST /api/matches/{id}/progress (saves partial map scores, match -> live, no bracket change)
 - ResultDialog: "Сохранить текущий счёт" button + clearer hint; testing iteration_4: 100%
+
+## Phase: Full design overhaul (user request, Nov 2026) — Status: COMPLETED (tested iteration_5, 100%)
+- Typography fixed: Manrope (display, Cyrillic) + IBM Plex Sans (body) + JetBrains Mono; fixed scale classes in index.css (.t-page/.t-h2/.t-section/.t-card/.t-label/.eyebrow/.t-kpi/.t-score/.t-meta); Space Grotesk (no Cyrillic) removed
+- Cool-neutral dark surfaces, orange primary kept, semantic live/success/warning tokens, styled native selects (.select-native)
+- Offline emblem set: 24 team emblems (emblem:<id> in team.logo) + 26 player avatars (avatar:<id> in player.avatar, backend PlayerIn.avatar added) — src/lib/emblems.jsx; pickers in common.jsx
+- Shell: tournament switcher, grouped nav, page context topbar; new /t/:tid/settings page (section nav, map art pool, sticky save bar, danger zone) replaces settings dialog
+- Dashboard workflow stepper; Teams as cards with rosters + avatars; Team editor with emblem/avatar pickers; Match control center with stepper + "Параметры матча"; bracket cards redesigned; servers/RCON header
+- Env: backend/.env and frontend/.env were missing in checkout (gitignored) — recreated with standard local values

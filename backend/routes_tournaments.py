@@ -49,6 +49,7 @@ class PlayerIn(BaseModel):
     nickname: str
     steam_id: str = ""
     role: str = "player"  # captain | player | sub | coach
+    avatar: Optional[str] = None  # "avatar:<id>" preset or data URL
 
 
 class TeamIn(BaseModel):

@@ -4,7 +4,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { TeamLogo, StatusPill } from "./common";
 import { cn } from "@/lib/utils";
 
-const CARD_W = 248;
+const CARD_W = 264;
 
 /**
  * Bracket renderer. Columns per round; connectors drawn in SVG from measured DOM rects,
@@ -84,22 +84,22 @@ function Section({ title, cols, colTitle, card, extra, flat, matches }) {
 
   return (
     <div className="mb-10">
-      {title && <div className="font-display text-sm uppercase tracking-[0.18em] text-[hsl(var(--muted-foreground))] mb-3">{title}</div>}
+      {title && <div className="t-section text-[hsl(var(--muted-foreground))] mb-4 flex items-center gap-3"><span className="h-px w-6 bg-[hsl(var(--primary))]" />{title}</div>}
       <div ref={wrap} className="relative flex gap-14">
         <svg className="absolute inset-0 pointer-events-none overflow-visible" width="100%" height="100%">
           {lines.map((l, i) => (
-            <path key={i} d={l.d} fill="none" stroke={l.done ? "hsl(205 70% 55% / 0.55)" : "hsl(220 12% 26%)"} strokeWidth={1.5} opacity={l.dead ? 0.25 : 1} />
+            <path key={i} d={l.d} fill="none" stroke={l.done ? "hsl(24 96% 54% / 0.6)" : "hsl(220 11% 24%)"} strokeWidth={1.75} strokeLinejoin="round" opacity={l.dead ? 0.25 : 1} />
           ))}
         </svg>
         {cols.map((col, i) => (
           <div key={i} className="flex flex-col" style={{ width: CARD_W }}>
-            {!flat && <div className="text-[11px] uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-2 h-4 truncate">{colTitle(i)}</div>}
+            {!flat && <div className="eyebrow !text-[10px] mb-3 h-6 truncate flex items-center rounded-md bg-[hsl(var(--surface-1))] border border-[hsl(var(--border))] px-2.5">{colTitle(i)}</div>}
             <div className="flex flex-col justify-around flex-1 gap-4">{col.map(card)}</div>
           </div>
         ))}
         {extra?.length > 0 && (
           <div className="flex flex-col justify-end" style={{ width: CARD_W }}>
-            <div className="text-[11px] uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-2">Матч за 3-е место</div>
+            <div className="eyebrow !text-[10px] mb-3 h-6 flex items-center rounded-md bg-[hsl(var(--surface-1))] border border-[hsl(var(--border))] px-2.5">Матч за 3-е место</div>
             {extra.map(card)}
           </div>
         )}
@@ -124,16 +124,17 @@ function Card({ m, onOpen, editable, swapPick, onSlotClick, menu, srvName, overl
       data-mcode={m.code}
       data-testid="bracket-match-card"
       className={cn(
-        "relative rounded-lg border bg-[hsl(var(--surface-1))] transition-[border-color,box-shadow] duration-150",
-        dead ? "opacity-25 border-dashed border-[hsl(var(--border))]" : "border-[hsl(var(--border))] hover:border-[hsl(var(--ring)/0.45)]",
-        m.status === "live" && "border-red-500/50 shadow-[0_0_20px_rgba(239,68,68,0.15)]",
-        m.status === "awaiting_confirmation" && "border-amber-400/60",
+        "relative rounded-xl border bg-[hsl(var(--surface-1))] overflow-hidden transition-[border-color,box-shadow] duration-150 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)]",
+        dead ? "opacity-25 border-dashed border-[hsl(var(--border))]" : "border-[hsl(var(--border-strong))] hover:border-[hsl(var(--primary)/0.55)]",
+        m.status === "live" && "border-[hsl(var(--live)/0.6)] shadow-[0_0_0_3px_hsl(var(--live)/0.12)]",
+        m.status === "awaiting_confirmation" && "border-amber-400/70 shadow-[0_0_0_3px_rgba(251,191,36,0.1)]",
+        ["ready", "ready_to_launch", "veto"].includes(m.status) && "border-[hsl(var(--primary)/0.4)]",
         overlay && "overlay-surface"
       )}
     >
-      <div className="flex items-center gap-2 px-2.5 h-7 border-b border-[hsl(var(--border))] text-[10px]">
-        <button onClick={() => !dead && onOpen?.(m)} className="font-mono whitespace-nowrap text-[hsl(var(--muted-foreground))] hover:text-white" data-testid={`bracket-open-${m.code}`}>{m.code}</button>
-        <span className="text-[hsl(var(--muted-foreground))]">BO{m.best_of}</span>
+      <div className="flex items-center gap-2 px-3 h-7 border-b border-[hsl(var(--border))] bg-[hsl(var(--surface-0))] text-[10px]">
+        <button onClick={() => !dead && onOpen?.(m)} className="font-mono font-semibold whitespace-nowrap text-[hsl(var(--foreground)/0.8)] hover:text-[hsl(var(--primary))]" data-testid={`bracket-open-${m.code}`}>{m.code}</button>
+        <span className="font-mono text-[hsl(var(--muted-foreground))]">BO{m.best_of}</span>
         {m.server_id && srvName(m.server_id) && <span className="inline-flex items-center gap-1 text-[hsl(var(--muted-foreground))] truncate max-w-[70px]"><ServerIcon className="h-3 w-3" />{srvName(m.server_id)}</span>}
         <span className="ml-auto"><StatusPill status={m.status} /></span>
         {menu && !dead && !overlay && (
@@ -159,20 +160,22 @@ function Card({ m, onOpen, editable, swapPick, onSlotClick, menu, srvName, overl
             onClick={() => (canPick ? onSlotClick?.(m, i) : !dead && onOpen?.(m))}
             data-testid={`bracket-slot-${m.code}-${i}`}
             className={cn(
-              "flex items-center gap-2 px-2.5 h-9 cursor-pointer select-none",
-              i === 0 && "border-b border-[hsl(var(--border)/0.6)]",
+              "relative flex items-center gap-2.5 pl-3 h-10 cursor-pointer select-none transition-colors",
+              i === 0 && "border-b border-[hsl(var(--border)/0.7)]",
               picked && "bg-[hsl(var(--ct)/0.2)] ring-1 ring-inset ring-[hsl(var(--ct))]",
               canPick && !picked && "hover:bg-[hsl(var(--surface-2))]",
-              isLoser && "opacity-55"
+              !canPick && !dead && "hover:bg-[hsl(var(--surface-2)/0.6)]",
+              isLoser && "opacity-50"
             )}
           >
-            <TeamLogo team={t} size={20} />
-            <span className={cn("flex-1 truncate text-sm", !t && "text-[hsl(var(--muted-foreground))] italic", t?.bye && "text-[hsl(var(--muted-foreground))]", isWinner && "font-semibold text-white")}>
+            {isWinner && <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-emerald-400" />}
+            <TeamLogo team={t} size={22} />
+            <span className={cn("flex-1 truncate text-[13px] font-medium", !t && "text-[hsl(var(--muted-foreground))] italic font-normal", t?.bye && "text-[hsl(var(--muted-foreground))]", isWinner && "font-bold text-white")}>
               {t ? (t.bye ? "BYE" : t.name) : "TBD"}
             </span>
-            {t?.seed && !t.bye && <span className="text-[10px] font-mono text-[hsl(var(--muted-foreground))]">#{t.seed}</span>}
+            {t?.seed && !t.bye && <span className="text-[10px] font-mono text-[hsl(var(--subtle-foreground))]">#{t.seed}</span>}
             {slot.locked && <Lock className="h-3 w-3 text-amber-300" title="Зафиксировано вручную" />}
-            <span className={cn("w-6 text-right font-mono tabular-nums text-sm", isWinner ? "text-emerald-300 font-semibold" : "text-[hsl(var(--muted-foreground))]")}>{sc ?? ""}</span>
+            <span className={cn("w-9 h-full flex items-center justify-center t-score text-sm border-l border-[hsl(var(--border)/0.7)]", isWinner ? "text-emerald-300 bg-emerald-400/10" : "text-[hsl(var(--muted-foreground))] bg-[hsl(var(--surface-0)/0.6)]")}>{sc ?? ""}</span>
           </div>
         );
       })}

@@ -1,464 +1,486 @@
 {
-  "brand": {
-    "name": "CS2 Tournament Admin Panel (Local)",
-    "personality": [
-      "tactical",
-      "high-contrast",
-      "data-dense",
-      "fast-to-operate",
-      "desktop-first (1920px+)"
+  "meta": {
+    "product": "CS2 Tournament Organizer (LAN admin panel)",
+    "ui_language": "ru-RU (Cyrillic)",
+    "design_goals": [
+      "Супер-быстрое управление турниром под давлением времени: минимум ошибок, максимум ясности",
+      "Глянцевый киберспортивный dark look без кислотного неона; читаемость и плотность данных",
+      "Единая система компонентов/токенов для всех страниц: Shell, Dashboard, Settings, Match Control, Teams, Bracket, Servers",
+      "Offline-capable: статичные эмблемы/аватары как inline SVG React components (без внешних картинок)"
     ],
-    "language": {
-      "ui": "ru-RU",
-      "keep_terms": ["Pick", "Ban", "CT", "T", "BO1", "BO3", "BO5", "RCON", "MatchZy", "OBS"],
-      "tone": "короткие, командные формулировки; минимум воды"
-    },
-    "north_star": "Организатор должен управлять турниром и серверами без лишних кликов: Ctrl+K, горячие клавиши, плотная сетка, предсказуемые модалки и undo."
+    "hard_constraints": [
+      "Не ломать существующую функциональность и существующие data-testid (сохранять как есть, добавлять новые только при необходимости)",
+      "Desktop-first: min-width 1280px (уже задано), но компоненты должны быть responsive внутри контейнеров",
+      "Избегать прозрачных фонов у панелей (кроме overlay-режимов OBS, где уже есть overlay-surface)",
+      "Файлы компонентов — .js (НЕ .tsx). Экспорт компонентов — named exports; страницы — default export"
+    ]
   },
 
-  "layout": {
-    "viewport": {
-      "target": "desktop-only",
-      "min_width": 1920,
-      "max_content_width": 1760,
-      "safe_gutters_px": 24
-    },
-    "grid": {
-      "base_unit_px": 8,
-      "page_padding": "px-6 2xl:px-8",
-      "content_max": "max-w-[1760px]",
-      "columns": {
-        "main_shell": "[sidebar_280px] [content_1fr]",
-        "tournament_dashboard": "grid grid-cols-12 gap-6",
-        "server_tiles": "grid grid-cols-12 gap-4",
-        "map_veto": "grid grid-cols-12 gap-4"
-      }
-    },
-    "app_shell": {
-      "structure": [
-        "Left sidebar (fixed, 280px)",
-        "Top bar (sticky inside content)",
-        "Main content (scroll)",
-        "Right inspector (optional, resizable)"
+  "inspiration_refs": {
+    "what_to_borrow": [
+      "Gaming dashboard как ‘air-traffic control’: плотные таблицы + ясные статусы + быстрые действия (Wandr Studio gaming dashboard UI)",
+      "Map veto как turn-based board с явными состояниями (Frag template / mat.sivert.io veto UI patterns)",
+      "Esports tournament platform case studies (OceanLab Khuleg / Behance Playgrid/Stormline)"
+    ],
+    "urls": [
+      "https://www.wandr.studio/blog/gaming-dashboard-ui-design",
+      "https://draftscreens.com/templates/frag/screens/map-veto",
+      "https://mat.sivert.io/features/map-veto/",
+      "https://www.behance.net/gallery/196787763/Playgrid-Esports-Tournament-Platform",
+      "https://www.behance.net/gallery/238361683/Stormline-Modern-eSports-Tournament-Platform"
+    ]
+  },
+
+  "brand_personality": {
+    "keywords": ["точный", "быстрый", "соревновательный", "технический", "надежный", "без лишнего шума"],
+    "visual_style": {
+      "base": "Dark esports control room",
+      "layout_principles": [
+        "Bento grid для дашборда (статы/очереди/серверы)",
+        "F-pattern чтение: слева навигация, сверху контекст, далее плотные списки",
+        "Card + table hybrid: карточки для статусов/очередей, таблицы для списков",
+        "Sticky action bars для критичных flows (Settings Save Bar, Match actions)"
       ],
-      "sidebar": {
-        "width": "w-[280px]",
-        "style": "bg-[hsl(var(--surface-1))] border-r border-[hsl(var(--border))]",
-        "nav_items": [
-          "Турниры",
-          "Дашборд",
-          "Команды",
-          "Сетка",
-          "Матчи",
-          "Серверы",
-          "Пресеты",
-          "Журнал",
-          "Оверлеи"
-        ],
-        "micro": "hover подсветка + тонкая CT/T линия слева у активного пункта"
-      },
-      "topbar": {
-        "height": "h-14",
-        "left": "Breadcrumb + название турнира + статус",
-        "right": "Search/Ctrl+K, быстрые действия, индикатор вебхука MatchZy",
-        "style": "bg-[hsl(var(--surface-0)/0.6)] backdrop-blur supports-[backdrop-filter]:bg-[hsl(var(--surface-0)/0.4)] border-b border-[hsl(var(--border))]"
-      }
+      "texture": "Легкий noise overlay уже есть (.noise). Использовать точечно на hero/header и крупных панелях, не на таблицах с текстом."
     }
   },
 
   "typography": {
-    "fonts": {
-      "display": {
-        "family": "Space Grotesk",
-        "usage": "заголовки, названия страниц, крупные цифры"
-      },
-      "body": {
-        "family": "Inter",
-        "usage": "таблицы, формы, описания"
-      },
-      "mono": {
-        "family": "JetBrains Mono",
-        "usage": "SteamID64, RCON-консоль, таймеры, счёт"
-      },
-      "google_fonts_import": "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap');"
+    "google_fonts_import": "@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');",
+    "font_families": {
+      "display": "Manrope (Cyrillic supported)",
+      "body": "IBM Plex Sans (Cyrillic supported)",
+      "mono": "JetBrains Mono (already used; Cyrillic ok for numerics/ids)"
     },
-    "scale": {
-      "h1": "text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight",
-      "h2": "text-base md:text-lg text-muted-foreground",
-      "section_title": "text-lg font-semibold",
-      "card_title": "text-base font-semibold",
-      "body": "text-sm leading-6",
-      "small": "text-xs text-muted-foreground",
-      "mono": "font-mono text-xs"
-    },
-    "numeric_stability": "Все динамические числа (таймер, счёт, пинг) — font-mono + tabular-nums (Tailwind: tabular-nums)."
-  },
-
-  "color_system": {
-    "mode": "dark-only",
-    "semantic_tokens_hsl": {
-      "background": "220 18% 6%",
-      "foreground": "210 20% 96%",
-
-      "surface-0": "220 18% 8%",
-      "surface-1": "220 16% 10%",
-      "surface-2": "220 14% 13%",
-
-      "card": "220 16% 10%",
-      "card-foreground": "210 20% 96%",
-
-      "muted": "220 14% 13%",
-      "muted-foreground": "215 14% 70%",
-
-      "border": "220 12% 18%",
-      "input": "220 12% 18%",
-      "ring": "205 90% 62%",
-
-      "primary": "205 90% 62%",
-      "primary-foreground": "220 18% 8%",
-
-      "accent": "38 92% 58%",
-      "accent-foreground": "220 18% 8%",
-
-      "destructive": "0 78% 56%",
-      "destructive-foreground": "210 20% 96%",
-
-      "success": "150 70% 45%",
-      "warning": "38 92% 58%",
-      "info": "205 90% 62%"
-    },
-    "team_accents": {
-      "ct_blue": "#5E98D9",
-      "t_orange": "#D4A74A",
-      "usage": "CT/T бейджи, подсветка активного хода в veto, тонкие линии/глоу вокруг выбранных карт"
-    },
-    "allowed_gradients": {
-      "rule": "Градиенты только как декоративный фон секции/хедера (<=20% viewport), не на текстовых блоках и не на мелких элементах.",
-      "hero_header_bg": "radial-gradient(1200px circle at 20% 0%, rgba(94,152,217,0.18), transparent 55%), radial-gradient(900px circle at 80% 10%, rgba(212,167,74,0.14), transparent 60%)",
-      "map_card_overlay": "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.75) 100%)"
-    },
-    "texture": {
-      "noise_overlay_css": ".noise::before{content:'';position:absolute;inset:0;background-image:url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"120\"><filter id=\"n\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.8\" numOctaves=\"3\" stitchTiles=\"stitch\"/></filter><rect width=\"120\" height=\"120\" filter=\"url(%23n)\" opacity=\"0.08\"/></svg>');mix-blend-mode:overlay;pointer-events:none;border-radius:inherit;}"
+    "notes": [
+      "Заменить Space Grotesk (нет кириллицы) на Manrope для заголовков/цифр.",
+      "IBM Plex Sans — для плотных таблиц/форм: лучше читается на малых кеглях.",
+      "Числа/счёт/коды матчей: использовать Manrope 700/800 или JetBrains Mono для кодов (BO3, M#102)."
+    ],
+    "type_scale_tokens": {
+      "page_title": {"class": "text-2xl font-display font-extrabold tracking-tight", "line_height": "leading-tight"},
+      "section_title": {"class": "text-sm font-display font-bold tracking-wide uppercase", "line_height": "leading-5"},
+      "card_title": {"class": "text-base font-display font-bold", "line_height": "leading-6"},
+      "body": {"class": "text-sm font-body font-normal", "line_height": "leading-6"},
+      "label": {"class": "text-xs font-body font-medium tracking-wide text-muted-foreground", "line_height": "leading-5"},
+      "overline": {"class": "text-[11px] font-body font-semibold tracking-[0.14em] uppercase text-muted-foreground", "line_height": "leading-4"},
+      "numeric_score": {"class": "text-xl font-display font-extrabold tabular-nums", "line_height": "leading-none"},
+      "numeric_kpi": {"class": "text-3xl font-display font-extrabold tabular-nums", "line_height": "leading-none"},
+      "mono_meta": {"class": "text-[11px] font-mono text-muted-foreground", "line_height": "leading-4"}
     }
   },
 
-  "design_tokens": {
-    "css_custom_properties": {
-      "note": "Переписать :root/.dark в /app/frontend/src/index.css под эти значения (HSL).",
-      "radius": {
-        "--radius": "10px",
-        "--radius-sm": "8px",
-        "--radius-lg": "14px"
+  "color_system": {
+    "strategy": [
+      "Сохраняем dark esports feel и текущую ось black+orange, но делаем поверхности более ‘стальными’ (cool-neutral), чтобы оранжевый был акцентом, а не постоянным шумом.",
+      "CT/T — отдельные семантические токены (steel blue vs orange) и всегда дублировать цвет текстом/иконкой (доступность).",
+      "Градиенты — только декоративные, максимум 20% viewport (см. правила ниже)."
+    ],
+    "tokens_hsl": {
+      "background": "220 14% 5%",
+      "foreground": "30 14% 95%",
+
+      "surface_0": "220 14% 6%",
+      "surface_1": "220 14% 9%",
+      "surface_2": "220 14% 12%",
+      "surface_3": "220 14% 16%",
+
+      "card": "220 14% 9%",
+      "card_foreground": "30 14% 95%",
+
+      "border": "220 12% 18%",
+      "input": "220 12% 20%",
+      "ring": "24 96% 54%",
+
+      "primary": "24 96% 54%",
+      "primary_2": "36 100% 60%",
+      "primary_foreground": "0 0% 4%",
+
+      "muted": "220 12% 14%",
+      "muted_foreground": "220 8% 68%",
+
+      "success": "145 55% 46%",
+      "warning": "42 95% 58%",
+      "destructive": "0 74% 54%",
+
+      "live": "350 88% 58%",
+      "info": "200 90% 60%",
+
+      "ct": "206 38% 64%",
+      "t": "30 95% 58%"
+    },
+    "semantic_usage": {
+      "status_pills": {
+        "live": "bg-[hsl(var(--live)/0.14)] text-[hsl(var(--live))] border-[hsl(var(--live)/0.35)]",
+        "ready": "bg-[hsl(var(--success)/0.14)] text-[hsl(var(--success))] border-[hsl(var(--success)/0.35)]",
+        "warning": "bg-[hsl(var(--warning)/0.14)] text-[hsl(var(--warning))] border-[hsl(var(--warning)/0.35)]",
+        "error": "bg-[hsl(var(--destructive)/0.14)] text-[hsl(var(--destructive))] border-[hsl(var(--destructive)/0.35)]",
+        "neutral": "bg-[hsl(var(--muted))] text-foreground border-border"
       },
-      "shadow": {
-        "--shadow-1": "0 1px 0 rgba(255,255,255,0.04), 0 10px 30px rgba(0,0,0,0.35)",
-        "--shadow-2": "0 1px 0 rgba(255,255,255,0.06), 0 18px 50px rgba(0,0,0,0.45)"
-      },
-      "focus": {
-        "--focus-ring": "0 0 0 2px hsl(var(--ring) / 0.35), 0 0 0 1px hsl(var(--ring))"
+      "ct_t_badges": {
+        "ct": "bg-[hsl(var(--ct)/0.14)] text-[hsl(var(--ct))] border-[hsl(var(--ct)/0.35)]",
+        "t": "bg-[hsl(var(--t)/0.14)] text-[hsl(var(--t))] border-[hsl(var(--t)/0.35)]"
       }
+    },
+    "allowed_gradients": {
+      "hero_header_only": [
+        "radial-gradient(900px circle at 0% -30%, hsl(var(--primary) / 0.10), transparent 60%), hsl(var(--surface-1))",
+        "radial-gradient(700px circle at 110% -20%, hsl(var(--ct) / 0.10), transparent 55%), hsl(var(--surface-1))"
+      ],
+      "accent_rule": "Градиенты только на больших декоративных областях (hero/header), не на таблицах/карточках с текстом."
+    }
+  },
+
+  "design_tokens_css": {
+    "instructions": [
+      "Обновить /app/frontend/src/index.css: заменить импорт шрифтов и заменить h1/h2/h3 font-family на Manrope.",
+      "Сохранить существующие CSS переменные, но можно заменить значения на предложенные выше (cool-neutral surfaces).",
+      "НЕ добавлять transition: all."
+    ],
+    "css_snippet": ":root {\n  --radius: 12px;\n  --shadow-1: 0 1px 0 rgba(255,255,255,0.03) inset, 0 10px 30px rgba(0,0,0,0.25);\n  --shadow-2: 0 1px 0 rgba(255,255,255,0.04) inset, 0 18px 50px rgba(0,0,0,0.35);\n  --focus: 0 0 0 3px hsl(var(--ring) / 0.25);\n}\n\n.font-display { font-family: 'Manrope', 'IBM Plex Sans', system-ui, sans-serif; }\n.font-body { font-family: 'IBM Plex Sans', system-ui, sans-serif; }\n\n/* Prefer tabular numbers for scores */\n.tabular-nums { font-variant-numeric: tabular-nums; }\n"
+  },
+
+  "layout_and_grid": {
+    "shell": {
+      "sidebar": {
+        "width": "280px",
+        "structure": [
+          "Группы навигации: Турнир / Инфраструктура",
+          "Активный пункт: левый accent-bar 2px + слегка подсвеченный фон",
+          "Внизу: websocket статус + версия/ссылка на диагностику"
+        ],
+        "classes": "bg-[hsl(var(--surface-0))] border-r border-border"
+      },
+      "topbar": {
+        "height": "56px",
+        "elements": [
+          "Breadcrumb + название турнира",
+          "Ctrl+K Command (shadcn Command) как primary utility",
+          "Live websocket indicator (live-dot) + текст статуса"
+        ],
+        "classes": "bg-[hsl(var(--surface-0))] border-b border-border"
+      },
+      "page_container": {
+        "max_width": "none (desktop tool)",
+        "padding": "px-6 py-5",
+        "section_spacing": "space-y-6"
+      }
+    },
+    "dashboard": {
+      "grid": "12-col CSS grid",
+      "pattern": [
+        "Row 1: KPI tiles (12 cols) — 4 tiles x 3 cols",
+        "Row 2: Draft workflow (7 cols) + Live/Ready queues (5 cols)",
+        "Row 3: Servers list (7 cols) + Audit/Needs confirmation (5 cols)",
+        "Finished: Podium panel full width"
+      ]
+    },
+    "settings_page": {
+      "layout": [
+        "Left: section nav (sticky) 260px",
+        "Right: content column 1fr with panels",
+        "Sticky Save Bar bottom: shows dirty state + Save/Reset"
+      ],
+      "sticky_save_bar": {
+        "height": "64px",
+        "classes": "fixed bottom-0 left-[280px] right-0 bg-[hsl(var(--surface-0))] border-t border-border px-6 flex items-center justify-between"
+      }
+    },
+    "match_page": {
+      "layout": [
+        "Top: Scoreboard header (full width)",
+        "Below: Stepper row (Вето → Сервер → Игра → Результат)",
+        "Main: 2-column split: left (veto/series) 7 cols, right (server/rosters/actions) 5 cols",
+        "Critical banners (MatchZy pending result) pinned near top of content"
+      ]
     }
   },
 
   "components": {
     "component_path": {
-      "shell": [
-        "/app/frontend/src/components/ui/resizable.jsx",
-        "/app/frontend/src/components/ui/scroll-area.jsx",
-        "/app/frontend/src/components/ui/separator.jsx",
-        "/app/frontend/src/components/ui/breadcrumb.jsx"
-      ],
-      "navigation": [
-        "/app/frontend/src/components/ui/navigation-menu.jsx",
-        "/app/frontend/src/components/ui/command.jsx",
-        "/app/frontend/src/components/ui/tooltip.jsx",
-        "/app/frontend/src/components/ui/menubar.jsx"
-      ],
-      "data_display": [
-        "/app/frontend/src/components/ui/card.jsx",
-        "/app/frontend/src/components/ui/badge.jsx",
-        "/app/frontend/src/components/ui/table.jsx",
-        "/app/frontend/src/components/ui/tabs.jsx",
-        "/app/frontend/src/components/ui/progress.jsx",
-        "/app/frontend/src/components/ui/skeleton.jsx"
-      ],
-      "forms": [
-        "/app/frontend/src/components/ui/dialog.jsx",
-        "/app/frontend/src/components/ui/drawer.jsx",
-        "/app/frontend/src/components/ui/input.jsx",
-        "/app/frontend/src/components/ui/textarea.jsx",
-        "/app/frontend/src/components/ui/select.jsx",
-        "/app/frontend/src/components/ui/checkbox.jsx",
-        "/app/frontend/src/components/ui/radio-group.jsx",
-        "/app/frontend/src/components/ui/switch.jsx",
-        "/app/frontend/src/components/ui/calendar.jsx"
-      ],
-      "confirmations": [
-        "/app/frontend/src/components/ui/alert-dialog.jsx",
-        "/app/frontend/src/components/ui/sonner.jsx"
-      ]
+      "button": "/app/frontend/src/components/ui/button.jsx",
+      "badge": "/app/frontend/src/components/ui/badge.jsx",
+      "card": "/app/frontend/src/components/ui/card.jsx",
+      "tabs": "/app/frontend/src/components/ui/tabs.jsx",
+      "table": "/app/frontend/src/components/ui/table.jsx",
+      "dialog": "/app/frontend/src/components/ui/dialog.jsx",
+      "alert": "/app/frontend/src/components/ui/alert.jsx",
+      "alert_dialog": "/app/frontend/src/components/ui/alert-dialog.jsx",
+      "command": "/app/frontend/src/components/ui/command.jsx",
+      "select": "/app/frontend/src/components/ui/select.jsx",
+      "toggle_group": "/app/frontend/src/components/ui/toggle-group.jsx",
+      "switch": "/app/frontend/src/components/ui/switch.jsx",
+      "checkbox": "/app/frontend/src/components/ui/checkbox.jsx",
+      "calendar": "/app/frontend/src/components/ui/calendar.jsx",
+      "scroll_area": "/app/frontend/src/components/ui/scroll-area.jsx",
+      "resizable": "/app/frontend/src/components/ui/resizable.jsx",
+      "sonner": "/app/frontend/src/components/ui/sonner.jsx"
+    },
+
+    "panel_system": {
+      "base_panel": {
+        "purpose": "Единый контейнер для секций/виджетов",
+        "classes": "panel surface-1",
+        "header_pattern": "flex items-start justify-between gap-4 pb-3 border-b border-border",
+        "body_pattern": "pt-4",
+        "footer_pattern": "pt-4 border-t border-border"
+      },
+      "section_header": {
+        "left": "title + description",
+        "right": "actions (buttons/segmented/tabs)",
+        "title_class": "text-sm font-display font-bold tracking-wide uppercase",
+        "desc_class": "text-sm text-muted-foreground"
+      }
     },
 
     "buttons": {
-      "style": "Professional / Tactical (medium radius, strong focus ring, clear states)",
+      "style": "Professional / esports control",
+      "tokens": {
+        "radius": "rounded-[12px]",
+        "height_md": "h-10",
+        "height_sm": "h-9",
+        "padding_md": "px-4",
+        "padding_sm": "px-3",
+        "press": "active:scale-[0.98]",
+        "transition": "transition-colors duration-150"
+      },
       "variants": {
-        "primary": "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--primary)/0.9)]",
-        "secondary": "bg-[hsl(var(--surface-2))] text-foreground hover:bg-[hsl(var(--surface-2)/0.85)] border border-[hsl(var(--border))]",
-        "ghost": "bg-transparent hover:bg-[hsl(var(--surface-2)/0.6)]",
-        "danger": "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))] hover:bg-[hsl(var(--destructive)/0.9)]"
+        "primary": "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--primary)/0.92)]",
+        "secondary": "bg-[hsl(var(--surface-2))] text-foreground hover:bg-[hsl(var(--surface-3))]",
+        "ghost": "bg-transparent hover:bg-[hsl(var(--surface-2))]",
+        "danger": "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))] hover:bg-[hsl(var(--destructive)/0.92)]"
       },
-      "sizes": {
-        "sm": "h-8 px-3 text-xs",
-        "md": "h-9 px-4 text-sm",
-        "lg": "h-10 px-5 text-sm"
-      },
-      "motion": {
-        "hover": "transition-colors duration-150; optional: hover:translate-y-[-1px] (NO transition-all)",
-        "press": "active:translate-y-0 active:scale-[0.99]"
-      },
-      "hold_to_confirm": {
-        "pattern": "Для опасных RCON действий: кнопка с прогресс-оверлеем (Progress) + удержание 900–1200ms.",
-        "implementation_hint_js": "onPointerDown -> start timer + setProgress via requestAnimationFrame; onPointerUp/Leave -> cancel + reset; onComplete -> execute action + toast."
-      }
+      "focus": "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] focus-visible:ring-offset-0",
+      "data_testid_rule": "Каждая кнопка действия: data-testid=\"<domain>-<action>-button\" (kebab-case). Существующие не менять."
     },
 
-    "tables": {
-      "teams_players": {
-        "pattern": "Таблица с закреплённой шапкой + быстрый поиск + bulk actions.",
-        "density": "text-xs/ text-sm, row height 44px",
-        "must_have": [
-          "column: Team logo (Avatar)",
-          "Team name",
-          "Players count",
-          "SteamID64 (mono)",
-          "Actions (kebab menu)"
-        ],
-        "import": {
-          "ui": "Dialog с Tabs: CSV Upload / Paste",
-          "components": ["dialog", "tabs", "textarea", "input"],
-          "data-testid_examples": [
-            "teams-import-open-button",
-            "teams-import-csv-input",
-            "teams-import-paste-textarea",
-            "teams-import-submit-button"
-          ]
-        }
-      }
-    },
-
-    "bracket": {
-      "visual": {
-        "style": "CS2 Premier-like panels: тёмные карточки матчей, тонкие линии, яркие CT/T акценты только на активных/выбранных элементах.",
-        "match_card": {
-          "size": "w-[320px] min-h-[120px]",
-          "content": [
-            "Round label + BOx",
-            "Team A / Team B rows with score",
-            "Server badge",
-            "Status pill (LIVE/READY/DONE)"
-          ],
-          "states": {
-            "hover": "border-color -> ring/primary 30% + subtle lift",
-            "selected": "ring-2 ring-[hsl(var(--ring)/0.6)]",
-            "locked_slot": "small lock icon + muted border"
-          }
-        },
-        "zoom_pan": "Обязательны: zoom (Ctrl+wheel), pan (Space+drag), fit-to-screen button."
-      },
-      "editing": {
-        "drag_drop_seeding": "Drag&drop слотов с ghost preview; при drop — открывать Dialog 'Предпросмотр каскада' с diff и кнопками Undo/Apply.",
-        "swap_slots": "ContextMenu на слоте: Swap, Fix slot, Clear, Set BYE.",
-        "undo": "Локальный стек изменений (10–30 шагов) + toast 'Отменено' с action 'Вернуть'."
-      },
-      "library_suggestion": {
-        "preferred": "Custom (SVG lines + absolute positioned cards) OR reactflow for edges",
-        "optional": {
-          "reactflow": {
-            "install": "npm i reactflow",
-            "why": "быстрое построение графа, pan/zoom, кастомные nodes",
-            "note": "Desktop-only — можно позволить heavier UI"
-          }
-        }
-      }
-    },
-
-    "map_veto": {
-      "layout": {
-        "header": "Слева Team A, справа Team B, по центру таймер + стадия (Pick/Ban) + coin toss.",
-        "map_grid": "12-col grid: карты 3x2 или 4x2 (в зависимости от пула), крупные 16:9 tiles",
-        "side_pick": "После выбора карты — модалка выбора стороны CT/T (RadioGroup)"
-      },
-      "map_card": {
-        "style": "AspectRatio 16/9 + overlay gradient + map name + small tags (Pick/Ban/Decider)",
-        "no_external_images": "По умолчанию использовать стилизованные фоновые градиенты + тонкий шум + контур карты (SVG placeholder). Опционально: локальные ассеты в /public/maps/*.jpg",
-        "states": {
-          "idle": "border border-[hsl(var(--border))]",
-          "hover": "ring-1 ring-[hsl(var(--ring)/0.35)]",
-          "picked_ct": "outline 2px solid CT blue + glow",
-          "picked_t": "outline 2px solid T orange + glow",
-          "banned": "desaturate + diagonal hatch overlay + label 'Ban'"
-        }
-      },
-      "timer": {
-        "style": "font-mono tabular-nums text-2xl",
-        "warning": "<10s -> warning color + subtle pulse (framer-motion)"
-      }
-    },
-
-    "servers_rcon": {
-      "server_tiles": {
-        "grid": "grid-cols-12 gap-4; tile spans: col-span-4 (3 per row on 1920px)",
-        "tile": {
-          "content": [
-            "Server name + region",
-            "Status dot (online/offline/match/live)",
-            "Players/bots",
-            "Map",
-            "Ping",
-            "Quick actions row"
-          ],
-          "quick_actions": [
-            "Kick bots",
-            "Restart",
-            "Warmup",
-            "Knife",
-            "Pause/Unpause",
-            "Change map",
-            "Rollback round (from backups)",
-            "Say",
-            "Record demo"
-          ],
-          "danger_actions": "Restart/Rollback/Change map — hold-to-confirm"
-        }
-      },
-      "rcon_console": {
-        "layout": "Split view: left presets + backups list; right console output + input pinned bottom",
-        "console": {
-          "style": "bg-[hsl(var(--surface-0))] border border-[hsl(var(--border))] rounded-[var(--radius-lg)] font-mono text-xs",
-          "features": [
-            "history (↑/↓)",
-            "autocomplete for presets",
-            "copy last output",
-            "multi-server broadcast"
-          ]
-        },
-        "command_palette": {
-          "trigger": "Ctrl+K",
-          "component": "shadcn Command",
-          "groups": [
-            "Навигация",
-            "Матчи",
-            "Серверы",
-            "RCON быстрые команды",
-            "Оверлеи"
-          ],
-          "data-testid": "command-palette-input"
-        }
-      }
-    },
-
-    "match_card_page": {
-      "sections": [
-        "Header: команды + статус + BOx + кнопка 'Открыть оверлей'",
-        "Veto panel (Premier-style)",
-        "Series maps list with per-map score",
-        "Server assignment + one-click MatchZy start",
-        "Live score feed (webhook) + confirm result"
+    "forms": {
+      "field_layout": [
+        "Label сверху (text-xs), input full width",
+        "Helper/error text под полем (text-xs)",
+        "Для плотных форм: 2-col grid внутри панели"
       ],
-      "confirm_result": {
-        "pattern": "AlertDialog с summary + checkbox 'Подтверждаю' + primary button",
-        "after": "toast + автопродвижение сетки + highlight next match"
+      "segmented_controls": {
+        "use": "toggle-group (single) для выбора формата single/double, BO, side",
+        "classes": "bg-[hsl(var(--surface-2))] p-1 rounded-xl"
       }
     },
 
-    "audit_log": {
-      "pattern": "Table + filters (user/action/module) + time range (Calendar) + export JSON",
-      "row": "timestamp (mono), action, entity, diff preview (HoverCard)"
+    "tables_and_lists": {
+      "table_density": {
+        "row_height": "44px",
+        "header": "text-[11px] uppercase tracking-[0.14em] text-muted-foreground",
+        "hover": "hover:bg-[hsl(var(--surface-2))]",
+        "selected": "data-[state=selected]:bg-[hsl(var(--surface-2))]"
+      },
+      "row_actions": "Использовать dropdown-menu или context-menu для вторичных действий; primary action — отдельной кнопкой в строке."
     },
 
-    "overlays_obs": {
-      "routes": ["/overlay/bracket", "/overlay/veto/:id", "/overlay/match/:id"],
-      "requirements": {
-        "background": "transparent-friendly (use rgba surfaces only where needed)",
-        "typography": "bigger, fewer details, high contrast",
-        "motion": "subtle entrance only; avoid constant animations"
+    "status_pills": {
+      "component": "Badge",
+      "rules": [
+        "Всегда текст + цвет (не только цвет)",
+        "Для LIVE добавить live-dot слева"
+      ]
+    },
+
+    "stat_tiles": {
+      "pattern": [
+        "Card with: overline label + big number + delta/meta",
+        "Clickable tiles должны иметь hover + focus ring"
+      ],
+      "classes": "panel p-4"
+    },
+
+    "stepper": {
+      "match_workflow": {
+        "steps": ["Вето", "Сервер", "Игра", "Результат"],
+        "visual": "Tabs-like segmented stepper with clear current step + completed check",
+        "component": "Tabs or ToggleGroup",
+        "micro_interaction": "On step change: subtle slide/fade (framer-motion)"
+      }
+    },
+
+    "map_veto_tiles": {
+      "tile": {
+        "structure": [
+          "AspectRatio 16/9 thumbnail",
+          "Bottom overlay: map name + state chip",
+          "Top-right: action icon (ban/pick/decider)"
+        ],
+        "states": {
+          "available": "border-border bg-[hsl(var(--surface-1))]",
+          "hover": "hover:border-[hsl(var(--primary)/0.6)] hover:bg-[hsl(var(--surface-2))]",
+          "banned": "opacity-60 grayscale border-[hsl(var(--destructive)/0.35)]",
+          "picked": "border-[hsl(var(--success)/0.45)]",
+          "decider": "border-[hsl(var(--warning)/0.55)] shadow-[0_0_0_3px_hsl(var(--warning)/0.12)]"
+        }
       },
-      "implementation": {
-        "css": "body { background: transparent; } .overlay-surface { background: rgba(10,12,16,0.55); backdrop-filter: blur(10px); }",
-        "data-testid": "overlay-root"
+      "timer": "Use Progress + mono timer label; warning color when < 10s"
+    },
+
+    "team_emblem_and_player_avatar": {
+      "requirements": [
+        "~16 team emblems: shield/hex/circle/diamond frames + vivid gradients + simple glyph",
+        "~16 player avatars: round frames + vivid gradients + glyph",
+        "Offline: inline SVG React components in .js",
+        "Selectable grid picker with preview + name",
+        "Upload own logo remains supported"
+      ],
+      "implementation_guidance": {
+        "file_paths": [
+          "/app/frontend/src/components/emblems/TeamEmblems.js",
+          "/app/frontend/src/components/avatars/PlayerAvatars.js",
+          "/app/frontend/src/components/pickers/EmblemPicker.js",
+          "/app/frontend/src/components/pickers/AvatarPicker.js"
+        ],
+        "api_shape": "export const TEAM_EMBLEMS = [{ id, name, Svg }]; export const PLAYER_AVATARS = [{ id, name, Svg }];",
+        "svg_rules": [
+          "Use viewBox=\"0 0 64 64\"",
+          "Use <defs><linearGradient/></defs> with 2-3 light-to-mid vivid stops (no dark saturated gradients covering large UI areas; these are small icons but acceptable because they are not UI gradients—still keep readable)",
+          "Add subtle inner stroke: stroke=\"rgba(255,255,255,0.18)\"",
+          "Glyph: simple path (bolt, crown, crosshair, star, claw, wing, skull-lite, chevron)"
+        ],
+        "picker_ui": {
+          "grid": "grid grid-cols-4 gap-3",
+          "tile": "rounded-xl border border-border bg-[hsl(var(--surface-1))] hover:bg-[hsl(var(--surface-2))] transition-colors",
+          "selected": "ring-2 ring-[hsl(var(--ring))]",
+          "data_testid": "emblem-picker-item-<id> / avatar-picker-item-<id>"
+        }
       }
     }
   },
 
-  "motion": {
-    "library": "framer-motion",
+  "motion_and_microinteractions": {
+    "library": "framer-motion (already in stack)",
     "principles": [
-      "Fast UI: 120–180ms for hover, 180–240ms for dialogs",
-      "Use opacity + translateY small values (4–8px)",
-      "No continuous looping except timer warning pulse"
+      "Motion = feedback, not decoration. 120–180ms for hover/press; 180–240ms for panel transitions.",
+      "No layout jank: animate opacity/translateY small values (6–10px).",
+      "Live states: pulse only on tiny dot (already .live-dot)."
     ],
-    "recipes": {
-      "card_hover": "whileHover={{ y: -2 }} transition={{ duration: 0.15 }}",
-      "dialog_enter": "initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}",
-      "danger_hold": "progress fill animation tied to pointer hold"
+    "patterns": {
+      "panel_enter": "initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}",
+      "list_reorder": "Use layout prop for bracket seeding drag list; keep spring stiffness moderate",
+      "button_press": "whileTap={{ scale: 0.98 }}"
     }
   },
 
   "accessibility": {
-    "focus": "Все интерактивные элементы: видимый focus ring (box-shadow var(--focus-ring)).",
-    "contrast": "Текст на surface-1/2 должен быть >= WCAG AA; muted только для второстепенного.",
-    "keyboard": {
-      "must_have": [
-        "Ctrl+K command palette",
-        "Esc closes dialogs",
-        "Enter confirms primary",
-        "Arrow navigation in Command and menus",
-        "Bracket: keyboard nudge selected slot (optional)"
-      ]
-    },
-    "reduced_motion": "Respect prefers-reduced-motion: disable pulses and large transitions."
+    "rules": [
+      "WCAG AA contrast: muted text only for secondary meta; never for primary values.",
+      "Focus visible ring on all interactive elements.",
+      "Color is never the only indicator: add icons/text labels for statuses and CT/T.",
+      "Respect prefers-reduced-motion (already in index.css)."
+    ]
   },
 
-  "data_testid": {
-    "rule": "Все интерактивные и ключевые инфо элементы обязаны иметь data-testid (kebab-case, по роли).",
-    "examples": {
-      "sidebar": "sidebar-nav-tournaments-link",
-      "create_tournament": "tournament-create-submit-button",
-      "team_row_action": "teams-table-row-actions-button",
-      "bracket_match_card": "bracket-match-card",
-      "veto_map_tile": "veto-map-tile",
-      "rcon_send": "rcon-send-command-button",
-      "danger_restart": "server-restart-hold-button",
-      "confirm_result": "match-confirm-result-button"
+  "page_specific_blueprints": {
+    "tournaments_list": {
+      "cards": [
+        "Card header: tournament name + format chips",
+        "Body: quick stats (teams, matches, status)",
+        "Footer: primary CTA ‘Открыть’ + secondary ‘Архивировать’ in dropdown"
+      ],
+      "create_dialog": [
+        "Use Dialog + Form",
+        "Format selection via ToggleGroup",
+        "Import JSON as secondary action with clear warning Alert"
+      ]
+    },
+
+    "teams": {
+      "table": [
+        "Columns: Seed, Emblem+Tag, Players count, Captain, Status, Actions",
+        "Row left: emblem 28–32px + tag bold",
+        "Inline quick edit: open dialog"
+      ],
+      "team_editor": [
+        "Tabs: ‘Основное’ / ‘Состав’ / ‘Импорт’",
+        "Emblem picker grid + upload button",
+        "Roster editor: table-like rows with Avatar picker, nickname, SteamID64 (mono), role select"
+      ]
+    },
+
+    "bracket": {
+      "zoom": "Use existing zoom; add mini HUD: zoom %, reset, fit",
+      "match_card": {
+        "density": [
+          "Top meta: match code (mono) + BO + status pill",
+          "Two team rows: emblem + seed chip + name + score",
+          "Right side: server chip + quick open"
+        ],
+        "states": {
+          "live": "border-[hsl(var(--live)/0.45)] shadow-[0_0_0_3px_hsl(var(--live)/0.10)]",
+          "ready": "border-[hsl(var(--success)/0.35)]",
+          "disputed": "border-[hsl(var(--warning)/0.45)]"
+        }
+      }
+    },
+
+    "match_control_center": {
+      "scoreboard_header": [
+        "Left team block + right team block symmetrical",
+        "Center: series score big + map score smaller",
+        "Always show LIVE pill when websocket says live"
+      ],
+      "pending_result_banner": "Use Alert with destructive/warning styling + 3 actions: Подтвердить / Исправить / Скрыть",
+      "veto_panel": [
+        "Map grid 4 cols",
+        "Right rail: action log (who banned/picked) + timer",
+        "Side selection step uses ToggleGroup with CT/T chips"
+      ],
+      "server_panel": [
+        "Primary actions as big buttons: Запустить (MatchZy), Пауза, Снять паузу",
+        "Secondary actions in dropdown: kick bots, restart round",
+        "RCON console in ScrollArea with monospace"
+      ]
+    },
+
+    "servers": {
+      "tiles": [
+        "Tile header: server name + status dot",
+        "Body: map, players, latency",
+        "Footer: quick actions"
+      ],
+      "detail": [
+        "Split: left console, right quick actions + presets + backups",
+        "Console: fixed height, ScrollArea, monospace"
+      ]
     }
   },
 
-  "images": {
-    "image_urls": {
-      "policy": "Избегать внешних CDN для карт. Использовать локальные ассеты или стилизованные градиенты.",
-      "map_thumbnails": {
-        "category": "local_assets",
-        "description": "Опционально добавить стабильные изображения карт в /public/maps/*.jpg (например, de_mirage.jpg). Если нет — использовать градиентные карточки с названием."
-      },
-      "team_logos": {
-        "category": "user_upload",
-        "description": "Лого команд загружаются пользователем; отображать через Avatar + fallback initials."
+  "image_urls": {
+    "note": "Внешние изображения для эмблем/аватаров НЕ используем (offline). Для карт CS2 использовать локальные ассеты/существующие thumbnails. Если нужно — хранить в /public/maps/*.jpg и ссылаться относительными путями.",
+    "categories": [
+      {
+        "category": "map_thumbnails",
+        "description": "CS2 карты (16:9) — локальные изображения для veto tiles",
+        "examples": ["/maps/mirage.jpg", "/maps/inferno.jpg", "/maps/nuke.jpg", "/maps/ancient.jpg", "/maps/anubis.jpg", "/maps/vertigo.jpg", "/maps/dust2.jpg"]
       }
+    ]
+  },
+
+  "libraries_and_integrations": {
+    "framer_motion": {
+      "use_cases": ["panel enter", "stepper transitions", "drag reorder feedback"],
+      "note": "Уже в проекте. Не добавлять тяжелые анимации на таблицы."
+    },
+    "recharts": {
+      "use_cases": ["Dashboard KPI trends", "server load mini charts"],
+      "install": "npm i recharts",
+      "guidance": "Use muted gridlines (border token), highlight series with primary/ct colors. Add empty state skeleton."
     }
   },
 
   "instructions_to_main_agent": [
-    "Обновить /app/frontend/src/index.css: заменить токены :root/.dark на предложенные semantic_tokens_hsl; включить dark по умолчанию (class 'dark' на html/body/root).",
-    "Удалить/не использовать центрирование из App.css (не добавлять .App { text-align:center }). App.css можно минимизировать или убрать демо-стили CRA.",
-    "Подключить Google Fonts import (Inter, Space Grotesk, JetBrains Mono) в index.css и настроить Tailwind fontFamily (если есть tailwind.config).",
-    "Сделать AppShell: Sidebar (fixed) + Topbar (sticky) + ScrollArea для контента. Desktop-only: можно фиксировать ширины и использовать max-w-[1760px].",
-    "Command Palette: использовать shadcn Command (components/ui/command.jsx). Глобальный хоткей Ctrl+K. Команды должны включать навигацию и RCON actions.",
-    "Map Veto: реализовать крупные 16:9 tiles (AspectRatio) с overlay gradient и CT/T подсветкой. Таймер — mono + tabular-nums.",
-    "Bracket: реализовать zoom/pan + drag&drop посев + preview cascade modal + undo stack. Для линий: SVG overlay или reactflow.",
-    "RCON: плитки серверов + детальная консоль. Опасные действия — hold-to-confirm. История команд и вывод — ScrollArea.",
-    "OBS overlays: отдельные маршруты с прозрачным фоном; использовать overlay-surface классы только под текстом.",
-    "Везде проставлять data-testid на кнопки/инпуты/меню/ключевые статусы."
+    "1) Обновить index.css: заменить Google Fonts import на Manrope + IBM Plex Sans; заменить display font mapping (убрать Space Grotesk).",
+    "2) Обновить :root color tokens на предложенные cool-neutral surfaces (сохранить primary orange и ct/t).",
+    "3) Ввести утилиты классов для заголовков/лейблов согласно type_scale_tokens и использовать их в ключевых местах (page headers, panel headers, tables).",
+    "4) Везде где добавляются новые интерактивные элементы — добавлять data-testid (kebab-case). Существующие data-testid НЕ менять.",
+    "5) Реализовать offline SVG наборы эмблем/аватаров как отдельные .js модули и подключить в Team editor / Player editor picker.",
+    "6) Settings page: сделать левую sticky навигацию по секциям + sticky save bar снизу с dirty state.",
+    "7) Match page: добавить stepper (Вето/Сервер/Игра/Результат) и привести панели к единому panel system (без прозрачности)."
   ],
 
-  "general_ui_ux_design_guidelines_appendix": "<General UI UX Design Guidelines>  \n    - You must **not** apply universal transition. Eg: `transition: all`. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms\n    - You must **not** center align the app container, ie do not add `.App { text-align: center; }` in the css file. This disrupts the human natural reading flow of text\n   - NEVER: use AI assistant Emoji characters like`🤖🧠💭💡🔮🎯📚🎭🎬🎪🎉🎊🎁🎀🎂🍰🎈🎨🎰💰💵💳🏦💎🪙💸🤑📊📈📉💹🔢🏆🥇 etc for icons. Always use **FontAwesome cdn** or **lucid-react** library already installed in the package.json\n\n **GRADIENT RESTRICTION RULE**\nNEVER use dark/saturated gradient combos (e.g., purple/pink) on any UI element.  Prohibited gradients: blue-500 to purple 600, purple 500 to pink-500, green-500 to blue-500, red to pink etc\nNEVER use dark gradients for logo, testimonial, footer etc\nNEVER let gradients cover more than 20% of the viewport.\nNEVER apply gradients to text-heavy content or reading areas.\nNEVER use gradients on small UI elements (<100px width).\nNEVER stack multiple gradient layers in the same viewport.\n\n**ENFORCEMENT RULE:**\n    • Id gradient area exceeds 20% of viewport OR affects readability, **THEN** use solid colors\n\n**How and where to use:**\n   • Section backgrounds (not content backgrounds)\n   • Hero section header content. Eg: dark to light to dark color\n   • Decorative overlays and accent elements only\n   • Hero section with 2-3 mild color\n   • Gradients creation can be done for any angle say horizontal, vertical or diagonal\n\n- For AI chat, voice application, **do not use purple color. Use color like light green, ocean blue, peach orange etc**\n\n</Font Guidelines>\n\n- Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead. \n   \n- Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.\n\n- Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.\n   \n- Before generating UI, infer the visual style from the problem statement (palette, contrast, mood, motion) and immediately instantiate it by setting global design tokens (primary, secondary/accent, background, foreground, ring, state colors), rather than relying on any library defaults. Don't make the background dark as a default step, always understand problem first and define colors accordingly\n    Eg: - if it implies playful/energetic, choose a colorful scheme\n           - if it implies monochrome/minimal, choose a black–white/neutral scheme\n\n**Component Reuse:**\n\t- Prioritize using pre-existing components from src/components/ui when applicable\n\t- Create new components that match the style and conventions of existing components when needed\n\t- Examine existing components to understand the project's component patterns before creating new ones\n\n**IMPORTANT**: Do not use HTML based component like dropdown, calendar, toast etc. You **MUST** always use `/app/frontend/src/components/ui/ ` only as a primary components as these are modern and stylish component\n\n**Best Practices:**\n\t- Use Shadcn/UI as the primary component library for consistency and accessibility\n\t- Import path: ./components/[component-name]\n\n**Export Conventions:**\n\t- Components MUST use named exports (export const ComponentName = ...)\n\t- Pages MUST use default exports (export default function PageName() {...})\n\n**Toasts:**\n  - Use `sonner` for toasts\"\n  - Sonner component are located in `/app/src/components/ui/sonner.tsx`\n\nUse 2–4 color gradients, subtle textures/noise overlays, or CSS-based noise to avoid flat visuals.\n</General UI UX Design Guidelines>"
+  "general_ui_ux_design_guidelines_appendix": "<General UI UX Design Guidelines>\n    - You must **not** apply universal transition. Eg: `transition: all`. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms\n    - You must **not** center align the app container, ie do not add `.App { text-align: center; }` in the css file. This disrupts the human natural reading flow of text\n   - NEVER: use AI assistant Emoji characters like`🤖🧠💭💡🔮🎯📚🎭🎬🎪🎉🎊🎁🎀🎂🍰🎈🎨🎰💰💵💳🏦💎🪙💸🤑📊📈📉💹🔢🏆🥇 etc for icons. Always use **FontAwesome cdn** or **lucid-react** library already installed in the package.json\n\n **GRADIENT RESTRICTION RULE**\nNEVER use dark/saturated gradient combos (e.g., purple/pink) on any UI element.  Prohibited gradients: blue-500 to purple 600, purple 500 to pink-500, green-500 to blue-500, red to pink etc\nNEVER use dark gradients for logo, testimonial, footer etc\nNEVER let gradients cover more than 20% of the viewport.\nNEVER apply gradients to text-heavy content or reading areas.\nNEVER use gradients on small UI elements (<100px width).\nNEVER stack multiple gradient layers in the same viewport.\n\n**ENFORCEMENT RULE:**\n    • Id gradient area exceeds 20% of viewport OR affects readability, **THEN** use solid colors\n\n**How and where to use:**\n   • Section backgrounds (not content backgrounds)\n   • Hero section header content. Eg: dark to light to dark color\n   • Decorative overlays and accent elements only\n   • Hero section with 2-3 mild color\n   • Gradients creation can be done for any angle say horizontal, vertical or diagonal\n\n- For AI chat, voice application, **do not use purple color. Use color like light green, ocean blue, peach orange etc**\n\n</Font Guidelines>\n\n- Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead. \n   \n- Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.\n\n- Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.\n   \n- Before generating UI, infer the visual style from the problem statement (palette, contrast, mood, motion) and immediately instantiate it by setting global design tokens (primary, secondary/accent, background, foreground, ring, state colors), rather than relying on any library defaults. Don't make the background dark as a default step, always understand problem first and define colors accordingly\n    Eg: - if it implies playful/energetic, choose a colorful scheme\n           - if it implies monochrome/minimal, choose a black–white/neutral scheme\n\n**Component Reuse:**\n\t- Prioritize using pre-existing components from src/components/ui when applicable\n\t- Create new components that match the style and conventions of existing components when needed\n\t- Examine existing components to understand the project's component patterns before creating new ones\n\n**IMPORTANT**: Do not use HTML based component like dropdown, calendar, toast etc. You **MUST** always use `/app/frontend/src/components/ui/ ` only as a primary components as these are modern and stylish component\n\n**Best Practices:**\n\t- Use Shadcn/UI as the primary component library for consistency and accessibility\n\t- Import path: ./components/[component-name]\n\n**Export Conventions:**\n\t- Components MUST use named exports (export const ComponentName = ...)\n\t- Pages MUST use default exports (export default function PageName() {...})\n\n**Toasts:**\n  - Use `sonner` for toasts\"\n  - Sonner component are located in `/app/src/components/ui/sonner.tsx`\n\nUse 2–4 color gradients, subtle textures/noise overlays, or CSS-based noise to avoid flat visuals.\n</General UI UX Design Guidelines>"
 }

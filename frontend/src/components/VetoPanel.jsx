@@ -60,16 +60,16 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
       <div className="panel p-6" data-testid="veto-start-panel">
         <div className="flex items-start justify-between gap-6">
           <div>
-            <div className="font-display text-xl font-semibold">Map Veto · BO{match.best_of}</div>
+            <div className="t-h2">Вето карт · BO{match.best_of}</div>
             <div className="text-sm text-[hsl(var(--muted-foreground))] mt-1 max-w-xl">
               {match.best_of === 1 && "Команды по очереди банят карты (A→B→A→B→A→B), оставшаяся карта — десайдер, сторона ножом."}
               {match.best_of === 3 && "Ban A → Ban B → Pick A (B выбирает сторону) → Pick B (A выбирает сторону) → Ban A → Ban B → десайдер ножом."}
               {match.best_of === 5 && "Ban A → Ban B → четыре пика по очереди (соперник выбирает сторону) → десайдер ножом."}
             </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">{pool.map((m) => <span key={m} className="text-xs rounded border border-[hsl(var(--border))] bg-[hsl(var(--surface-2))] px-2 py-0.5">{mapMeta(m).name}</span>)}</div>
+            <div className="mt-3 flex flex-wrap gap-1.5">{pool.map((m) => <span key={m} className="text-xs font-medium rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--surface-2))] px-2 h-6 inline-flex items-center">{mapMeta(m).name}</span>)}</div>
           </div>
         </div>
-        <div className="mt-6 text-xs uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-2">Кто ходит первым (команда A)</div>
+        <div className="mt-6 t-label mb-2">Кто ходит первым (команда A)</div>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => act("start", { first: "coin" })} data-testid="veto-start-coin-button" className="brand-gradient text-black font-semibold hover:brightness-110"><Coins className="h-4 w-4 mr-1.5" /> Подбросить монетку</Button>
           <Button variant="secondary" onClick={() => act("start", { first: "seed" })} data-testid="veto-start-seed-button">Выше посев</Button>
@@ -156,7 +156,7 @@ export default function VetoPanel({ match, onChange, readOnly = false }) {
       )}
 
       {/* maps */}
-      <div className={cn("mt-6 grid gap-3", st.pool.length <= 7 ? "grid-cols-7" : "grid-cols-5")}>
+      <div className={cn("mt-6 grid gap-3", readOnly ? (st.pool.length <= 7 ? "grid-cols-7" : "grid-cols-5") : "grid-cols-4")}>
         {st.pool.map((m) => {
           const ms = mapState[m];
           const clickable = !readOnly && !done && cur && (cur.type === "ban" || cur.type === "pick") && !ms;
@@ -204,7 +204,7 @@ function TeamHead({ team, letter, active, color, right }) {
       </div>
       <div>
         <div className={cn("text-[10px] uppercase tracking-[0.2em] font-semibold", color === "ct" ? "ct-text" : "t-text")}>Команда {letter}</div>
-        <div className="font-display text-2xl font-bold leading-tight">{team?.name || "TBD"}</div>
+        <div className="font-display text-2xl font-extrabold leading-tight tracking-tight">{team?.name || "TBD"}</div>
         {active && <div className="text-xs text-white/70 mt-0.5">сейчас ходит</div>}
       </div>
     </div>

@@ -1,28 +1,18 @@
 .noise { position: relative; }
 .noise::before {
   content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.09'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.08'/></svg>");
   mix-blend-mode: overlay;
 }
 .hero-glow {
   background:
-    radial-gradient(900px circle at 0% -30%, hsl(var(--primary) / 0.10), transparent 60%),
+    radial-gradient(800px circle at 0% -40%, hsl(var(--primary) / 0.11), transparent 60%),
+    radial-gradient(700px circle at 110% -30%, hsl(var(--ct) / 0.08), transparent 55%),
     hsl(var(--surface-1));
 }
 .brand-gradient { background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-2))); }
 .brand-gradient-x { background-image: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary-2))); }
-.page-hero {
-  position: relative;
-  border-bottom: 1px solid hsl(var(--border));
-}
-.page-hero::after {
-  content: ''; position: absolute; left: 0; bottom: -1px; width: 72px; height: 2px;
-  background-image: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary-2)));
-  border-radius: 2px;
-}
-.hatch {
-  background-image: repeating-linear-gradient(135deg, rgba(0,0,0,0.55) 0 6px, rgba(0,0,0,0.25) 6px 12px);
-}
+.hatch { background-image: repeating-linear-gradient(135deg, rgba(0,0,0,0.55) 0 6px, rgba(0,0,0,0.25) 6px 12px); }
 .ct-text { color: hsl(var(--ct)); }
 .t-text { color: hsl(var(--t)); }
 .surface-0 { background: hsl(var(--surface-0)); }
@@ -32,14 +22,38 @@
   background: hsl(var(--surface-1));
   border: 1px solid hsl(var(--border));
   border-radius: 14px;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 10px 30px rgba(0,0,0,0.25);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.025) inset, 0 12px 32px -12px rgba(0,0,0,0.5);
 }
+.panel-inset {
+  background: hsl(var(--surface-0));
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+}
+.row-card {
+  background: hsl(var(--surface-2));
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  transition: border-color .15s, background-color .15s;
+}
+.row-card:hover { border-color: hsl(var(--primary) / .45); background: hsl(var(--surface-3) / .7); }
 .kbd {
   font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 1px 6px; border-radius: 5px;
-  border: 1px solid hsl(var(--border)); background: hsl(var(--surface-2)); color: hsl(var(--muted-foreground));
+  border: 1px solid hsl(var(--border-strong)); background: hsl(var(--surface-2)); color: hsl(var(--muted-foreground));
 }
 .live-dot { animation: livepulse 1.6s ease-in-out infinite; }
 @keyframes livepulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 .overlay-body { background: transparent !important; min-width: 0 !important; }
-.overlay-surface { background: rgba(8,7,6,0.78); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); }
+.overlay-surface { background: rgba(8,9,12,0.82); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); }
 .console-out { white-space: pre-wrap; word-break: break-word; }
+.grid-bg {
+  background-color: hsl(var(--surface-0));
+  background-image:
+    linear-gradient(hsl(var(--border) / .45) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / .45) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.accent-line { position: relative; }
+.accent-line::after {
+  content: ''; position: absolute; left: 0; bottom: -1px; width: 56px; height: 2px; border-radius: 2px;
+  background-image: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary-2)));
+}

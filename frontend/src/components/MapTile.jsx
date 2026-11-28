@@ -19,7 +19,7 @@ export default function MapTile({ map, state, by, side, onClick, disabled, compa
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
       className={cn(
         "group relative block w-full overflow-hidden rounded-xl border text-left transition-[box-shadow,border-color] duration-200",
-        compact ? "aspect-[16/8]" : "aspect-[16/10]",
+        compact ? "aspect-[16/8]" : "aspect-[16/9]",
         "border-[hsl(var(--border))]",
         picked && by === "ct" && "border-[hsl(var(--ct))] shadow-[0_0_0_1px_hsl(var(--ct)),0_0_28px_hsl(var(--ct)/0.35)]",
         picked && by === "t" && "border-[hsl(var(--t))] shadow-[0_0_0_1px_hsl(var(--t)),0_0_28px_hsl(var(--t)/0.35)]",
@@ -43,7 +43,7 @@ export default function MapTile({ map, state, by, side, onClick, disabled, compa
       )}
       <div className="absolute left-3 right-3 bottom-2.5 flex items-end justify-between gap-2">
         <div className="min-w-0">
-          <div className={cn("font-display font-bold tracking-tight text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)] truncate", compact ? "text-lg" : "text-2xl", banned && "text-white/60")}>{meta.name}</div>
+          <div className={cn("font-display font-bold tracking-tight text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)] truncate", compact ? "text-base" : "text-xl", banned && "text-white/60")}>{meta.name}</div>
           <div className="text-[10px] font-mono text-white/60">{map}</div>
         </div>
         {side && <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-bold shrink-0", side === "CT" ? "bg-[hsl(var(--ct))] text-black" : side === "T" ? "bg-[hsl(var(--t))] text-black" : "bg-white/25 text-white")}>{side === "knife" ? "KNIFE" : side}</span>}

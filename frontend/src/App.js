@@ -15,6 +15,7 @@ import Presets from "@/pages/Presets";
 import Audit from "@/pages/Audit";
 import Diagnostics from "@/pages/Diagnostics";
 import ShowVeto from "@/pages/ShowVeto";
+import SettingsPage from "@/pages/SettingsPage";
 import Overlays, { OverlayBracket, OverlayVeto, OverlayMatch } from "@/pages/Overlays";
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
             <Route path="/t/:tid/teams" element={<Teams />} />
             <Route path="/t/:tid/bracket" element={<BracketPage />} />
             <Route path="/t/:tid/matches" element={<Matches />} />
+            <Route path="/t/:tid/settings" element={<SettingsPage />} />
             <Route path="/t/:tid/audit" element={<Audit />} />
             <Route path="/m/:mid" element={<MatchPage />} />
             <Route path="/servers" element={<Servers />} />

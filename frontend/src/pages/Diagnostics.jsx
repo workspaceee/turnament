@@ -20,7 +20,7 @@ function Section({ icon: Icon, title, children, testId, right }) {
   return (
     <section className="panel p-5" data-testid={testId}>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[hsl(var(--muted-foreground))]"><Icon className="h-4 w-4" /> {title}</h2>
+        <h2 className="t-section flex items-center gap-2"><Icon className="h-4 w-4" /> {title}</h2>
         {right}
       </div>
       {children}

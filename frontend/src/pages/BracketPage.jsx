@@ -83,7 +83,7 @@ export default function BracketPage() {
 
   return (
     <div className="px-8 py-8 flex flex-col h-full">
-      <PageHeader title="Сетка" subtitle={`${t.format === "double" ? "Double Elimination" : "Single Elimination"} · клик по матчу — открыть, «…» — редактирование`}>
+      <PageHeader title="Сетка" crumbs={[{ label: t.name, to: `/t/${tid}` }]} subtitle={`${t.format === "double" ? "Double Elimination" : "Single Elimination"} · клик по матчу — открыть, «…» — редактирование, Ctrl + колесо — масштаб`}>
         <div className="flex items-center gap-1 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--surface-1))] p-1">
           <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setZoom((z) => Math.max(0.4, +(z - 0.1).toFixed(2)))} data-testid="bracket-zoom-out"><ZoomOut className="h-4 w-4" /></Button>
           <span className="font-mono text-xs w-10 text-center">{Math.round(zoom * 100)}%</span>
@@ -100,7 +100,7 @@ export default function BracketPage() {
           {pick ? <>Выбран слот <b className="font-mono">{pick.code}/{pick.slot + 1}</b> — кликните вторую команду для обмена (Esc — отмена)</> : "Кликните команду, затем вторую — они поменяются местами. В первом раунде меняется посев, дальше — ручная фиксация слотов (замок)."}
         </div>
       )}
-      <div className="flex-1 overflow-auto panel p-6 surface-0" data-testid="bracket-canvas" onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); setZoom((z) => Math.min(1.6, Math.max(0.4, +(z - Math.sign(e.deltaY) * 0.05).toFixed(2)))); } }}>
+      <div className="flex-1 overflow-auto rounded-2xl border border-[hsl(var(--border))] p-8 grid-bg" data-testid="bracket-canvas" onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); setZoom((z) => Math.min(1.6, Math.max(0.4, +(z - Math.sign(e.deltaY) * 0.05).toFixed(2)))); } }}>
         {matches?.length ? (
           <BracketView matches={matches} servers={servers || []} zoom={zoom} editable={edit} swapPick={pick} onSlotClick={onSlotClick} onOpen={(m) => nav(`/m/${m.id}`)} menu={menu} />
         ) : <Empty title="Сетка пуста" />}
@@ -132,13 +132,13 @@ function SeedList({ order, setOrder, teamsById }) {
             setDrag(null); setOver(null);
           }}
           data-testid="seed-row"
-          className={cn("flex items-center gap-3 rounded-lg border bg-[hsl(var(--surface-2))] px-3 h-11 cursor-grab active:cursor-grabbing transition-colors",
+          className={cn("flex items-center gap-3 rounded-xl border bg-[hsl(var(--surface-1))] px-3 h-12 cursor-grab active:cursor-grabbing transition-colors",
             over === i && drag !== i ? "border-[hsl(var(--ct))]" : "border-[hsl(var(--border))]", drag === i && "opacity-40")}
         >
           <GripVertical className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
-          <span className="font-mono text-sm w-8 text-[hsl(var(--muted-foreground))]">#{i + 1}</span>
-          <TeamLogo team={teamsById[id]} size={26} />
-          <span className="font-medium flex-1 truncate">{teamsById[id]?.name}</span>
+          <span className="font-mono text-xs font-semibold w-9 h-6 rounded-md bg-[hsl(var(--surface-3))] flex items-center justify-center">#{i + 1}</span>
+          <TeamLogo team={teamsById[id]} size={30} />
+          <span className="font-semibold flex-1 truncate">{teamsById[id]?.name}</span>
           <div className="flex gap-1">
             <Button size="icon" variant="ghost" className="h-7 w-7" disabled={i === 0} onClick={() => { const n = [...order]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setOrder(n); }} data-testid={`seed-up-${i}`}>↑</Button>
             <Button size="icon" variant="ghost" className="h-7 w-7" disabled={i === order.length - 1} onClick={() => { const n = [...order]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; setOrder(n); }} data-testid={`seed-down-${i}`}>↓</Button>
@@ -172,7 +172,7 @@ function Seeding({ t, teams, onStarted }) {
   };
   return (
     <div className="px-8 py-8 max-w-[1200px]">
-      <PageHeader title="Посев и старт" subtitle="Перетаскивайте команды, чтобы задать посев. Сильнейшие посевы встретятся как можно позже (1–16, 8–9…), bye получат верхние посевы.">
+      <PageHeader title="Посев и старт" crumbs={[{ label: t.name, to: `/t/${t.id}` }]} subtitle="Перетаскивайте команды, чтобы задать посев. Сильнейшие посевы встретятся как можно позже (1–16, 8–9…), bye получат верхние посевы.">
         <Button variant="secondary" onClick={() => setOrder(shuffle(order))} disabled={n < 2} data-testid="seeding-random-button"><Shuffle className="h-4 w-4 mr-1.5" /> Случайный посев</Button>
         <Button onClick={start} disabled={n < minTeams || busy} data-testid="seeding-start-button" className="brand-gradient text-black font-semibold hover:brightness-110"><Play className="h-4 w-4 mr-1.5" /> Запустить сетку</Button>
       </PageHeader>
@@ -183,7 +183,7 @@ function Seeding({ t, teams, onStarted }) {
           <div className="col-span-7"><SeedList order={order} setOrder={setOrder} teamsById={byId} /></div>
           <div className="col-span-5">
             <div className="panel p-5 sticky top-4">
-              <div className="text-xs uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-3">Структура</div>
+              <div className="t-section mb-3">Структура сетки</div>
               <div className="space-y-2 text-sm">
                 <Row k="Формат" v={t.format === "double" ? "Double Elimination" : "Single Elimination"} />
                 <Row k="Команд" v={n} />
@@ -193,7 +193,7 @@ function Seeding({ t, teams, onStarted }) {
                 {t.format === "single" && <Row k="Матч за 3-е место" v={t.third_place ? "да" : "нет"} />}
                 {t.format === "double" && <Row k="Перезапуск гранд-финала" v={t.gf_reset ? "да" : "нет"} />}
               </div>
-              <div className="text-xs text-[hsl(var(--muted-foreground))] mt-4">BO по раундам, пул карт и сервер по умолчанию — в «Настройках» на дашборде. После старта посев и слоты можно менять с предпросмотром последствий.</div>
+              <div className="text-xs text-[hsl(var(--muted-foreground))] mt-4">BO по раундам, пул карт и сервер по умолчанию — в «Настройках турнира». После старта посев и слоты можно менять с предпросмотром последствий.</div>
             </div>
           </div>
         </div>
@@ -218,7 +218,7 @@ function SeedDialog({ open, onOpenChange, t, teams, onDone }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl bg-[hsl(var(--surface-1))] max-h-[88vh] overflow-y-auto" data-testid="seed-dialog">
-        <DialogHeader><DialogTitle className="font-display">Изменить посев</DialogTitle><DialogDescription>Если изменение затронет сыгранные матчи — покажем предпросмотр перед применением.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle className="t-h2">Изменить посев</DialogTitle><DialogDescription>Если изменение затронет сыгранные матчи — покажем предпросмотр перед применением.</DialogDescription></DialogHeader>
         <SeedList order={order} setOrder={setOrder} teamsById={byId} />
         <DialogFooter><Button variant="ghost" onClick={() => onOpenChange(false)}>Отмена</Button><Button onClick={save} data-testid="seed-dialog-save-button">Применить</Button></DialogFooter>
       </DialogContent>

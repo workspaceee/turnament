@@ -1,44 +1,49 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 0 0% 3.5%;
+    --background: 220 16% 4.5%;
     --foreground: 30 14% 95%;
-    --surface-0: 20 5% 5.5%;
-    --surface-1: 20 5% 8%;
-    --surface-2: 20 5% 11%;
-    --surface-3: 20 5% 15%;
-    --card: 20 5% 8%;
+    --surface-0: 220 15% 6%;
+    --surface-1: 220 14% 8.5%;
+    --surface-2: 220 13% 11.5%;
+    --surface-3: 220 12% 15.5%;
+    --surface-4: 220 11% 20%;
+    --card: 220 14% 8.5%;
     --card-foreground: 30 14% 95%;
-    --popover: 20 5% 9%;
+    --popover: 220 14% 10%;
     --popover-foreground: 30 14% 95%;
     --primary: 24 96% 54%;
     --primary-2: 36 100% 60%;
     --primary-foreground: 0 0% 4%;
-    --secondary: 20 5% 13%;
+    --secondary: 220 13% 13%;
     --secondary-foreground: 30 14% 95%;
-    --muted: 20 5% 12%;
-    --muted-foreground: 25 7% 63%;
-    --accent: 20 6% 15%;
+    --muted: 220 12% 13%;
+    --muted-foreground: 220 8% 64%;
+    --subtle-foreground: 220 7% 46%;
+    --accent: 220 12% 16%;
     --accent-foreground: 30 14% 95%;
-    --destructive: 0 74% 54%;
-    --destructive-foreground: 30 14% 95%;
-    --success: 145 55% 46%;
+    --destructive: 0 74% 56%;
+    --destructive-foreground: 30 14% 97%;
+    --success: 150 62% 45%;
     --warning: 42 95% 58%;
-    --border: 20 5% 15.5%;
-    --input: 20 5% 19%;
+    --live: 352 88% 60%;
+    --info: 200 90% 60%;
+    --border: 220 12% 15.5%;
+    --border-strong: 220 11% 22%;
+    --input: 220 12% 19%;
     --ring: 24 96% 54%;
-    --ct: 206 38% 64%;
-    --t: 30 95% 58%;
+    --ct: 206 60% 64%;
+    --t: 32 95% 58%;
     --radius: 10px;
     --chart-1: 24 96% 54%;
     --chart-2: 36 100% 60%;
-    --chart-3: 145 55% 46%;
+    --chart-3: 150 62% 45%;
     --chart-4: 0 74% 54%;
-    --chart-5: 20 5% 60%;
+    --chart-5: 220 8% 60%;
   }
 }
 
@@ -47,17 +52,52 @@
   html, body, #root { height: 100%; }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     min-width: 1280px;
   }
-  h1, h2, h3, .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+  h1, h2, h3, h4, .font-display { font-family: 'Manrope', 'IBM Plex Sans', sans-serif; letter-spacing: -0.01em; }
   .font-mono, code, kbd { font-family: 'JetBrains Mono', ui-monospace, monospace; }
   ::selection { background: hsl(var(--primary) / 0.35); }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: hsl(var(--surface-0)); }
   ::-webkit-scrollbar-thumb { background: hsl(var(--surface-3)); border-radius: 8px; border: 2px solid hsl(var(--surface-0)); }
-  ::-webkit-scrollbar-thumb:hover { background: hsl(24 40% 28%); }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--surface-4)); }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { opacity: .4; }
+}
+
+/* ---------- Typography scale (fixed) ---------- */
+@layer components {
+  .t-page { font-family: 'Manrope', sans-serif; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.02em; }
+  .t-h2 { font-family: 'Manrope', sans-serif; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.015em; }
+  .t-section { font-family: 'Manrope', sans-serif; font-size: 13px; line-height: 18px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+  .t-card { font-family: 'Manrope', sans-serif; font-size: 15px; line-height: 22px; font-weight: 700; }
+  .t-body { font-size: 14px; line-height: 22px; }
+  .t-label { font-size: 12px; line-height: 16px; font-weight: 500; color: hsl(var(--muted-foreground)); }
+  .eyebrow { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+  .t-kpi { font-family: 'Manrope', sans-serif; font-size: 32px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .t-score { font-family: 'Manrope', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
+  .t-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 16px; color: hsl(var(--muted-foreground)); }
+  .text-muted { color: hsl(var(--muted-foreground)); }
+  .text-subtle { color: hsl(var(--subtle-foreground)); }
+
+  /* native select styled to match inputs */
+  .select-native {
+    appearance: none; -webkit-appearance: none;
+    height: 36px; width: 100%; border-radius: 8px;
+    border: 1px solid hsl(var(--input)); background-color: hsl(var(--surface-2));
+    padding: 0 32px 0 12px; font-size: 14px; color: hsl(var(--foreground));
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa0ab' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat; background-position: right 10px center;
+    transition: border-color .15s, background-color .15s;
+  }
+  .select-native:hover { border-color: hsl(var(--border-strong)); }
+  .select-native:focus { outline: none; border-color: hsl(var(--ring) / .7); box-shadow: 0 0 0 3px hsl(var(--ring) / .18); }
+  .select-native option { background: hsl(var(--surface-2)); color: hsl(var(--foreground)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
